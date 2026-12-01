@@ -43,3 +43,6 @@ next-env.d.ts
 # keep the placeholder template
 !.env.example
 data/
+
+# user-uploaded review media
+public/uploads/

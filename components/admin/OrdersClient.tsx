@@ -11,6 +11,12 @@ import type { DbOrder } from "@/lib/db";
 import type { OrderStatus, VibeSlug } from "@/lib/types";
 
 const STATUSES: OrderStatus[] = ["new", "packed", "shipped", "delivered"];
+const STATUS_LABEL: Record<OrderStatus, string> = {
+  new: "New",
+  packed: "Packed",
+  shipped: "Shipped",
+  delivered: "Delivered",
+};
 
 export function OrdersClient({ orders }: { orders: DbOrder[] }) {
   const router = useRouter();
@@ -84,18 +90,23 @@ export function OrdersClient({ orders }: { orders: DbOrder[] }) {
                 <span className="text-xl font-bold text-ink">{inr(o.amount)}</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 md:w-56 md:justify-end">
-                <select
-                  value={o.status}
-                  onChange={(e) => setStatus(o.id, e.target.value as OrderStatus)}
-                  className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-clay"
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s} className="capitalize">{s}</option>
-                  ))}
-                </select>
+              <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                <div className="relative">
+                  <select
+                    value={o.status}
+                    onChange={(e) => setStatus(o.id, e.target.value as OrderStatus)}
+                    className="h-9 cursor-pointer appearance-none rounded-lg border border-line bg-paper pl-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-stone/50 focus:border-clay"
+                  >
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+                    ))}
+                  </select>
+                  <svg className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-mute" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </div>
                 {o.status !== "delivered" && (
-                  <button onClick={() => advance(o)} className="btn btn-accent h-9 px-3 text-xs">→ Next</button>
+                  <button onClick={() => advance(o)} className="btn btn-accent h-9 px-3.5 text-xs">→ Next</button>
                 )}
               </div>
             </div>

@@ -89,6 +89,26 @@ export async function getOrders(): Promise<DbOrder[]> {
   return (data ?? []) as DbOrder[];
 }
 
+export async function getOrder(id: string): Promise<DbOrder | null> {
+  const { data, error } = await supabaseAdmin()
+    .from("orders")
+    .select("*, order_items(*)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as DbOrder) ?? null;
+}
+
+export async function getOrdersByEmail(email: string): Promise<DbOrder[]> {
+  const { data, error } = await supabaseAdmin()
+    .from("orders")
+    .select("*, order_items(*)")
+    .eq("email", email)
+    .order("placed_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as DbOrder[];
+}
+
 export async function updateOrderStatus(id: string, status: OrderStatus) {
   const { error } = await supabaseAdmin()
     .from("orders")
@@ -175,6 +195,26 @@ export async function createOrder(input: CreateOrderInput): Promise<string> {
 }
 
 // ---------- Customers ----------
+
+export async function upsertCustomer(input: {
+  name?: string;
+  email: string;
+  phone?: string;
+  city?: string;
+}): Promise<void> {
+  const { error } = await supabaseAdmin()
+    .from("customers")
+    .upsert(
+      {
+        name: input.name || null,
+        email: input.email,
+        phone: input.phone || null,
+        city: input.city || null,
+      },
+      { onConflict: "email" },
+    );
+  if (error) throw error;
+}
 
 export async function getCustomers(): Promise<CustomerRow[]> {
   const sb = supabaseAdmin();

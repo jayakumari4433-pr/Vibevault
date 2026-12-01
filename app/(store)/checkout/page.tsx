@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
+import { useShipping } from "@/lib/useShipping";
 import { vibeMap } from "@/lib/vibes";
 import { inr } from "@/lib/format";
 import { Icon } from "@/components/icons";
@@ -60,9 +61,15 @@ export default function CheckoutPage() {
   const [payment, setPayment] = useState<PaymentMode>("prepaid");
   const [placing, setPlacing] = useState(false);
   const [addr, setAddr] = useState({ address: "", city: "", pincode: "" });
+  const { freeShippingAbove, flatRate } = useShipping();
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
+  const [applying, setApplying] = useState(false);
 
-  const shipping = subtotal >= 249 ? 0 : 39;
-  const total = subtotal + shipping;
+  const shipping = subtotal >= freeShippingAbove ? 0 : flatRate;
+  const discount = coupon?.discount ?? 0;
+  const total = Math.max(0, subtotal + shipping - discount);
 
   if (!ready || !authReady) {
     return <div className="vv-container py-20 text-center text-mute">Loading…</div>;
@@ -72,7 +79,7 @@ export default function CheckoutPage() {
     return (
       <div className="vv-container py-20 text-center">
         <p className="text-stone">Your cart is empty.</p>
-        <Link href="/boxes" className="btn btn-accent mt-4">Shop the boxes</Link>
+        <Link href="/products" className="btn btn-accent mt-4">Shop the boxes</Link>
       </div>
     );
   }
@@ -105,11 +112,34 @@ export default function CheckoutPage() {
     addr.city.trim().length > 1 &&
     /^\d{6}$/.test(addr.pincode);
 
+  async function applyCoupon() {
+    if (!couponInput.trim()) return;
+    setApplying(true);
+    setCouponMsg("");
+    try {
+      const r = await fetch("/api/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput, subtotal }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setCoupon({ code: d.code, discount: d.discount, label: d.label });
+      } else {
+        setCoupon(null);
+        setCouponMsg(d.message || "That code isn't valid.");
+      }
+    } catch {
+      setCouponMsg("Couldn't check that code.");
+    }
+    setApplying(false);
+  }
+
   async function placeCodOrder() {
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, payment: "cod", customer: { ...user, ...addr }, total, shipping }),
+      body: JSON.stringify({ items, payment: "cod", customer: { ...user, ...addr }, total, shipping, coupon: coupon?.code }),
     });
     const data = await res.json();
     clear();
@@ -131,7 +161,7 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, payment: "prepaid", customer, total, shipping }),
+        body: JSON.stringify({ items, payment: "prepaid", customer, total, shipping, coupon: coupon?.code }),
       });
       const data = await res.json();
       clear();
@@ -152,7 +182,7 @@ export default function CheckoutPage() {
       amount: order.amount,
       currency: order.currency,
       name: "Clue & Charm",
-      description: "A feeling, boxed.",
+      description: "Mystery jewellery, made with care.",
       order_id: order.orderId,
       prefill: { name: user!.name, email: user!.email, contact: user!.phone },
       theme: { color: "#C17A54" },
@@ -162,7 +192,7 @@ export default function CheckoutPage() {
         const vr = await fetch("/api/razorpay/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...resp, items, customer, total, shipping }),
+          body: JSON.stringify({ ...resp, items, customer, total, shipping, coupon: coupon?.code }),
         });
         const vd = await vr.json();
         if (vd.ok) {
@@ -287,9 +317,47 @@ export default function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-sm">
+            {/* promo code */}
+            <div className="mt-5 border-t border-line pt-4">
+              {coupon ? (
+                <div className="flex items-center justify-between rounded-xl border border-clay/40 bg-[var(--accent-soft)] px-3 py-2.5">
+                  <span className="text-sm">
+                    <span className="font-bold text-ink">{coupon.code}</span>
+                    <span className="ml-2 text-stone">{coupon.label} applied 🎉</span>
+                  </span>
+                  <button
+                    onClick={() => { setCoupon(null); setCouponInput(""); setCouponMsg(""); }}
+                    className="text-xs font-medium text-clay hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <label className="text-sm font-semibold text-ink">Have a promo code?</label>
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      value={couponInput}
+                      onChange={(e) => { setCouponInput(e.target.value.toUpperCase()); setCouponMsg(""); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }}
+                      placeholder="e.g. FIRST10"
+                      className="field uppercase"
+                    />
+                    <button onClick={applyCoupon} disabled={applying || !couponInput.trim()} className="btn btn-ghost shrink-0 px-4">
+                      {applying ? "…" : "Apply"}
+                    </button>
+                  </div>
+                  {couponMsg && <p className="mt-1.5 text-xs text-clay">{couponMsg}</p>}
+                </>
+              )}
+            </div>
+
+            <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
               <div className="flex justify-between text-stone"><dt>Subtotal</dt><dd>{inr(subtotal)}</dd></div>
               <div className="flex justify-between text-stone"><dt>Shipping</dt><dd>{shipping === 0 ? "Free" : inr(shipping)}</dd></div>
+              {discount > 0 && (
+                <div className="flex justify-between text-sage-deep"><dt>Discount ({coupon?.code})</dt><dd>−{inr(discount)}</dd></div>
+              )}
               <div className="flex justify-between border-t border-line pt-2.5">
                 <dt className="font-bold text-ink">Total</dt>
                 <dd className="text-lg font-bold text-ink">{inr(total)}</dd>

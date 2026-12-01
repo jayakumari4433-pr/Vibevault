@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseConfigured } from "@/lib/supabase/admin";
 import { createOrder } from "@/lib/db";
+import { incrementUse } from "@/lib/coupons";
 import type { CartItem, PaymentMode } from "@/lib/types";
 
 /**
@@ -22,6 +23,10 @@ export async function POST(req: Request) {
 
     if (items.length === 0) {
       return NextResponse.json({ ok: false, error: "empty_cart" }, { status: 400 });
+    }
+
+    if (body?.coupon) {
+      try { incrementUse(String(body.coupon)); } catch { /* ignore */ }
     }
 
     if (supabaseConfigured()) {

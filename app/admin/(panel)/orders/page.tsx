@@ -20,7 +20,7 @@ export default async function AdminOrdersPage() {
 
   return (
     <div>
-      <PageHeader title="Orders" sub="Real orders from checkout — change status, read each buyer's note & colour." />
+      <PageHeader title="Orders" sub="Real orders from checkout — change status, read each buyer's note." />
       {(!configured || errored) && <SetupBanner errored={errored} />}
       <OrdersClient orders={orders} />
     </div>

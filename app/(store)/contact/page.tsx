@@ -1,37 +1,49 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/icons";
+import { getSettings } from "@/lib/settings";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact us",
   description: "Get in touch with Clue & Charm — WhatsApp, email or Instagram. We reply within a day.",
 };
 
-const methods = [
-  {
-    icon: "whatsapp" as const,
-    label: "WhatsApp",
-    value: "+91 00000 00000",
-    href: "https://wa.me/910000000000",
-    hint: "Fastest way to reach us",
-  },
-  {
-    icon: "heart" as const,
-    label: "Email",
-    value: "hello@clueandcharm.in",
-    href: "mailto:hello@clueandcharm.in",
-    hint: "For orders & questions",
-  },
-  {
-    icon: "instagram" as const,
-    label: "Instagram",
-    value: "@clueandcharm",
-    href: "https://instagram.com/clueandcharm",
-    hint: "DMs always open",
-  },
-];
+function prettyPhone(digits: string) {
+  // 918091737843 -> +91 80917 37843
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return `+${digits}`;
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { whatsapp } = await getSettings();
+  const methods = [
+    {
+      icon: "whatsapp" as const,
+      label: "WhatsApp",
+      value: prettyPhone(whatsapp),
+      href: `https://wa.me/${whatsapp}`,
+      hint: "Fastest way to reach us",
+    },
+    {
+      icon: "heart" as const,
+      label: "Email",
+      value: "hello@clueandcharm.in",
+      href: "mailto:hello@clueandcharm.in",
+      hint: "For orders & questions",
+    },
+    {
+      icon: "instagram" as const,
+      label: "Instagram",
+      value: "@clueandcharm",
+      href: "https://instagram.com/clueandcharm",
+      hint: "DMs always open",
+    },
+  ];
+
   return (
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">

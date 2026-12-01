@@ -32,11 +32,20 @@ export function AuthForm({
       setErr("Please fill every field correctly (10-digit phone, valid email, 4+ char password).");
       return;
     }
-    signIn({
+    const profile = {
       name: form.name.trim() || form.email.split("@")[0],
       phone: form.phone.trim(),
       email: form.email.trim(),
+    };
+    // Record the account server-side so it shows in Admin → Customers.
+    fetch("/api/account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(profile),
+    }).catch(() => {
+      /* non-blocking — local sign-in still proceeds */
     });
+    signIn(profile);
     router.push(redirectTo ?? "/account");
   }
 

@@ -21,8 +21,8 @@ const sections = [
     title: "No returns — honestly",
     body: [
       "Clue & Charm boxes are mystery boxes. The surprise is the whole point, so orders are non-returnable and non-exchangeable. Please order only if you're happy with the surprise idea. 🤍",
-      "We don't disclose quantity or exact contents on purpose — you're buying a feeling matched to your vibe, not a checklist.",
-      "We pour genuine care into every box, packed by hand to what you told us (your vibe, colour and note).",
+      "We don't disclose quantity or exact contents on purpose — you're buying a feeling matched to the note you leave us, not a checklist.",
+      "We pour genuine care into every box, packed by hand to what you told us (your note).",
       "Parcel damaged in transit? That's on us — send one photo on WhatsApp within 48 hours of delivery and we'll make it right. This is goodwill for transit damage, not a returns policy.",
     ],
   },
@@ -40,7 +40,7 @@ const sections = [
     id: "terms",
     title: "Terms",
     body: [
-      "Clue & Charm sells personalised mystery boxes (and customised surprises from ₹70). Exact contents vary by design — that's the surprise — and are matched to the vibe, colour and note you share.",
+      "Clue & Charm sells personalised mystery boxes (and customised surprises from ₹70). Exact contents vary by design — that's the surprise — and are matched to the note you share.",
       "Customised orders are made to your request; because they're personalised surprises, they are also non-returnable (except for transit damage, as above).",
       "Prices are in Indian Rupees (₹) and inclusive of applicable taxes unless stated otherwise. Coupons can't be combined unless we say so.",
       "By ordering you confirm your details are accurate. We're not responsible for delays from incorrect addresses or courier disruptions beyond our control.",

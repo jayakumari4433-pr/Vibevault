@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import { supabaseConfigured } from "@/lib/supabase/admin";
 import { createOrder } from "@/lib/db";
+import { incrementUse } from "@/lib/coupons";
 import type { CartItem } from "@/lib/types";
 
 /**
@@ -33,6 +34,9 @@ export async function POST(req: Request) {
 
     const cart: CartItem[] = Array.isArray(items) ? items : [];
     const amount = Number(total) || cart.reduce((s, i) => s + i.price * i.qty, 0);
+    if (body?.coupon) {
+      try { incrementUse(String(body.coupon)); } catch { /* ignore */ }
+    }
 
     // Payment verified. Persist the order (if DB configured).
     let orderId: string;

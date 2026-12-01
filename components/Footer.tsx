@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { Icon } from "./icons";
+import { FooterAccountLink } from "./FooterAccountLink";
+import { getSettings } from "@/lib/settings";
 
-export function Footer() {
+export async function Footer() {
+  const { whatsapp } = await getSettings();
+  const waHref = `https://wa.me/${whatsapp}`;
   return (
     <footer className="mt-24 border-t border-line surface-cream">
       <div className="vv-container grid gap-10 py-14 md:grid-cols-4">
@@ -23,7 +27,7 @@ export function Footer() {
               <Icon.instagram />
             </a>
             <a
-              href="https://wa.me/910000000000"
+              href={waHref}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
@@ -39,7 +43,7 @@ export function Footer() {
           links={[
             { href: "/", label: "The Mystery Box" },
             { href: "/products", label: "All products" },
-            { href: "/products#jewellery", label: "Jewellery boxes" },
+            { href: "/reviews", label: "Reviews" },
           ]}
         />
         <FooterCol
@@ -51,15 +55,18 @@ export function Footer() {
             { href: "/policies#returns", label: "No-returns, honestly" },
           ]}
         />
-        <FooterCol
-          title="Help"
-          links={[
-            { href: "/contact", label: "Get in touch" },
-            { href: "https://wa.me/910000000000", label: "WhatsApp us" },
-            { href: "/login", label: "Log in / Sign up" },
-            { href: "/admin", label: "Admin" },
-          ]}
-        />
+        <div>
+          <h4 className="text-sm font-semibold text-ink">Help</h4>
+          <ul className="mt-4 space-y-2.5">
+            <li>
+              <Link href="/contact" className="text-sm text-stone transition-colors hover:text-ink">Get in touch</Link>
+            </li>
+            <li>
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="text-sm text-stone transition-colors hover:text-ink">WhatsApp us</a>
+            </li>
+            <FooterAccountLink />
+          </ul>
+        </div>
       </div>
 
       <div className="border-t border-line">

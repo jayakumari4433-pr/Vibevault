@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { SearchBox } from "./SearchBox";
 
 const links = [
   { href: "/", label: "The Box" },
@@ -48,6 +49,11 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* search — live dropdown on desktop, icon link on mobile */}
+          <SearchBox />
+          <Link href="/search" className="rounded-full border border-line bg-paper p-2.5 text-ink hover:bg-cream lg:hidden" aria-label="Search">
+            <Icon.search />
+          </Link>
           <ThemeSwitcher />
           <Link
             href={user ? "/account" : "/login"}

@@ -7,9 +7,11 @@ import { inr } from "@/lib/format";
 import { Icon } from "@/components/icons";
 import { ProductMedia } from "@/components/art/ProductMedia";
 import { getProduct } from "@/lib/products";
+import { useShipping } from "@/lib/useShipping";
 
 export default function CartPage() {
   const { items, subtotal, setQty, remove, count, ready } = useCart();
+  const { freeShippingAbove, flatRate } = useShipping();
 
   if (!ready) {
     return <div className="vv-container py-20 text-center text-mute">Loading your cart…</div>;
@@ -26,16 +28,13 @@ export default function CartPage() {
           <p className="mt-2 text-stone">
             Nothing to unbox yet. Let&apos;s fix that.
           </p>
-          <Link href="/boxes" className="btn btn-accent mt-6">Shop the boxes</Link>
-          <Link href="/quiz" className="mt-3 block text-sm text-mute hover:text-ink">
-            or find your vibe
-          </Link>
+          <Link href="/products" className="btn btn-accent mt-6">Shop now</Link>
         </div>
       </div>
     );
   }
 
-  const shipping = subtotal >= 249 ? 0 : 39;
+  const shipping = subtotal >= freeShippingAbove ? 0 : flatRate;
   const total = subtotal + shipping;
 
   return (
@@ -109,7 +108,7 @@ export default function CartPage() {
             </div>
           ))}
 
-          <Link href="/boxes" className="inline-flex items-center gap-1 text-sm text-stone hover:text-ink">
+          <Link href="/products" className="inline-flex items-center gap-1 text-sm text-stone hover:text-ink">
             ← Add another surprise
           </Link>
         </div>
@@ -122,7 +121,7 @@ export default function CartPage() {
               <Row
                 label="Shipping"
                 value={shipping === 0 ? "Free" : inr(shipping)}
-                hint={shipping === 0 ? undefined : "Free over ₹249"}
+                hint={shipping === 0 ? undefined : `Free over ${inr(freeShippingAbove)}`}
               />
               <div className="border-t border-line pt-3">
                 <Row label="Total" value={inr(total)} strong />

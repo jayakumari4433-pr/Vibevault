@@ -3,6 +3,9 @@ import Link from "next/link";
 import { trustPoints, honestPromise } from "@/lib/content";
 import { Icon } from "@/components/icons";
 import { LogoMark } from "@/components/Logo";
+import { getSettings } from "@/lib/settings";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About & Trust",
@@ -16,7 +19,8 @@ const stats = [
   { value: "Real", label: "Humans on WhatsApp" },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { whatsapp } = await getSettings();
   return (
     <div className="relative">
       <div className="vv-container py-16">
@@ -29,8 +33,8 @@ export default function AboutPage() {
           <p className="mt-5 text-lg text-stone">
             Clue & Charm is a small, independent team in India obsessed with that
             first-open grin. We don&apos;t shout about how much you get — we care
-            that it <em>feels</em> like you. You tell us your vibe, your colour,
-            a little note; a real person packs it by hand.
+            that it <em>feels</em> like you. You leave us a little note about
+            what you&apos;re hoping for; a real person packs it by hand.
           </p>
         </div>
 
@@ -74,8 +78,8 @@ export default function AboutPage() {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/boxes" className="btn btn-accent">Shop a surprise</Link>
-            <a href="https://wa.me/910000000000" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+            <Link href="/products" className="btn btn-accent">Shop a surprise</Link>
+            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
               <Icon.whatsapp width={18} height={18} /> Chat with us
             </a>
           </div>
