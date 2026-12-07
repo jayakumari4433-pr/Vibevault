@@ -8,9 +8,10 @@ import { Icon } from "@/components/icons";
 import { ProductMedia } from "@/components/art/ProductMedia";
 import { getProduct } from "@/lib/products";
 import { useShipping } from "@/lib/useShipping";
+import { CouponField } from "@/components/CouponField";
 
 export default function CartPage() {
-  const { items, subtotal, setQty, remove, count, ready } = useCart();
+  const { items, subtotal, setQty, remove, count, ready, coupon, discount } = useCart();
   const { freeShippingAbove, flatRate } = useShipping();
 
   if (!ready) {
@@ -35,7 +36,7 @@ export default function CartPage() {
   }
 
   const shipping = subtotal >= freeShippingAbove ? 0 : flatRate;
-  const total = subtotal + shipping;
+  const total = Math.max(0, subtotal + shipping - discount);
 
   return (
     <div className="vv-container py-14">
@@ -116,8 +117,17 @@ export default function CartPage() {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="card p-6">
             <h2 className="text-lg font-bold text-ink">Summary</h2>
+            <div className="mt-4">
+              <CouponField />
+            </div>
             <dl className="mt-4 space-y-3 text-sm">
               <Row label="Subtotal" value={inr(subtotal)} />
+              {discount > 0 && coupon && (
+                <div className="flex items-center justify-between text-clay">
+                  <dt>Discount ({coupon.code})</dt>
+                  <dd>−{inr(discount)}</dd>
+                </div>
+              )}
               <Row
                 label="Shipping"
                 value={shipping === 0 ? "Free" : inr(shipping)}

@@ -17,7 +17,7 @@ export const MYSTERY_BOX = {
     "A hand-packed surprise, matched to the little note you leave us. Pick your price — the bigger the box, the more unexpected the treasures inside.",
   image: "/images/jewellery.jpg",
   minPrice: 499,
-  maxPrice: 30000,
+  maxPrice: 100000,
 };
 
 export const PRICE_OPTIONS: PriceOption[] = [

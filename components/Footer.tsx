@@ -14,7 +14,7 @@ export async function Footer() {
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-stone">
             Follow the clue, find the charm. India&apos;s feel-good mystery
-            jewellery boxes — or name your own price, up to ₹30,000.
+            jewellery boxes — or name your own price, up to ₹1,00,000.
           </p>
           <div className="mt-5 flex gap-3">
             <a

@@ -79,11 +79,11 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* hero image */}
+          {/* hero logo panel */}
           <div className="relative mx-auto w-full max-w-md animate-in">
             <div className="card overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/jewellery.jpg" alt="Clue & Charm jewellery" className="aspect-[4/5] w-full object-cover" />
+              <img src="/brand/logo-hero.png" alt="Clue & Charm" className="aspect-[3/2] w-full object-cover" />
             </div>
             <div className="absolute -bottom-4 -left-4 card flex items-center gap-2 px-4 py-3 text-sm animate-float">
               <Icon.heart width={18} height={18} className="text-clay" />

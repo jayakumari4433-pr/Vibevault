@@ -21,7 +21,27 @@ interface CartContextValue {
   setQty: (lineId: string, qty: number) => void;
   clear: () => void;
   ready: boolean;
+  // mini-cart drawer
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  // promo code (shared across cart, mini-cart, checkout)
+  coupon: AppliedCoupon | null;
+  discount: number;
+  couponBelowMin: boolean;
+  applyCoupon: (code: string) => Promise<{ ok: boolean; message?: string }>;
+  removeCoupon: () => void;
 }
+
+export interface AppliedCoupon {
+  code: string;
+  label: string;
+  type: "percent" | "flat";
+  value: number;
+  minOrder: number;
+}
+
+const COUPON_KEY = "vibevault.coupon";
 
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "vibevault.cart.v2";
@@ -42,12 +62,19 @@ function newLineId() {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const openCart = useCallback(() => setIsOpen(true), []);
+  const closeCart = useCallback(() => setIsOpen(false), []);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw) setItems(JSON.parse(raw));
+      const rawC = localStorage.getItem(COUPON_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (rawC) setCoupon(JSON.parse(rawC));
     } catch {
       /* ignore */
     }
@@ -62,6 +89,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       /* storage unavailable */
     }
   }, [items, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      if (coupon) localStorage.setItem(COUPON_KEY, JSON.stringify(coupon));
+      else localStorage.removeItem(COUPON_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [coupon, ready]);
 
   const add = useCallback((item: NewItem) => {
     setItems((prev) => {
@@ -93,9 +130,52 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const count = items.reduce((n, i) => n + i.qty, 0);
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
+  const applyCoupon = useCallback(
+    async (code: string): Promise<{ ok: boolean; message?: string }> => {
+      const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+      try {
+        const r = await fetch("/api/coupon", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, subtotal: sub }),
+        });
+        const d = await r.json();
+        if (d.ok) {
+          setCoupon({
+            code: d.code,
+            label: d.label,
+            type: d.type,
+            value: d.value,
+            minOrder: d.minOrder ?? 0,
+          });
+          return { ok: true };
+        }
+        return { ok: false, message: d.message ?? "That code isn't valid." };
+      } catch {
+        return { ok: false, message: "Couldn't check that code." };
+      }
+    },
+    [items],
+  );
+
+  const removeCoupon = useCallback(() => setCoupon(null), []);
+
+  const couponBelowMin = !!coupon && subtotal < coupon.minOrder;
+  const discount =
+    coupon && !couponBelowMin
+      ? Math.min(
+          coupon.type === "percent" ? Math.round((subtotal * coupon.value) / 100) : coupon.value,
+          subtotal,
+        )
+      : 0;
+
   return (
     <CartContext.Provider
-      value={{ items, count, subtotal, add, remove, setQty, clear, ready }}
+      value={{
+        items, count, subtotal, add, remove, setQty, clear, ready,
+        isOpen, openCart, closeCart,
+        coupon, discount, couponBelowMin, applyCoupon, removeCoupon,
+      }}
     >
       {children}
     </CartContext.Provider>

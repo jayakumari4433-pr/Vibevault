@@ -39,33 +39,42 @@
 @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 @keyframes revealUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
 
-/* -------- THEME 1 · Blush (default) -------- */
+/* ============================================================
+   Clue & Charm — Luxury. Warm cream + jewel tone + gold.
+   4 switchable jewel themes; gold is the constant brand metal.
+   ============================================================ */
+
+/* -------- THEME 1 · Wine (default, matches the logo) -------- */
 :root {
-  --t-bg:#fdf5f3; --t-cream:#fbeee9; --t-paper:#ffffff;
-  --t-ink:#352a2e; --t-stone:#7c6a70; --t-mute:#a9999f; --t-line:#f0e2dc;
-  --t-accent:#d9638a; --t-accent-d:#c24e76; --t-gold:#d9a441;
+  --t-bg:#faf4ea; --t-cream:#f2e7d4; --t-paper:#fffdf8;
+  --t-ink:#3d1420; --t-stone:#8a6a70; --t-mute:#b6a39f; --t-line:#ecdcc4;
+  --t-accent:#7d1a35; --t-accent-d:#5f1127; --t-gold:#bf912f;
   --accent: var(--t-accent); --accent-soft: color-mix(in srgb, var(--t-accent) 12%, transparent);
   --vibe-tint: color-mix(in srgb, var(--t-accent) 10%, transparent);
+  --nav-bg:#4a1020;
 }
-/* -------- THEME 2 · Mint -------- */
-[data-theme="mint"] {
-  --t-bg:#f1f8f3; --t-cream:#e8f3eb; --t-paper:#ffffff;
-  --t-ink:#263029; --t-stone:#637469; --t-mute:#9aa89f; --t-line:#dbeae0;
-  --t-accent:#3f9d78; --t-accent-d:#318563; --t-gold:#cf9f3c;
+/* -------- THEME 2 · Emerald -------- */
+[data-theme="emerald"] {
+  --t-bg:#f2f6ef; --t-cream:#e4efdf; --t-paper:#fffdf8;
+  --t-ink:#152a1f; --t-stone:#5e7265; --t-mute:#9cab9f; --t-line:#dbe8cf;
+  --t-accent:#1f6b4a; --t-accent-d:#15523a; --t-gold:#bf912f;
+  --nav-bg:#123726;
 }
-/* -------- THEME 3 · Lilac -------- */
-[data-theme="lilac"] {
-  --t-bg:#f7f4fc; --t-cream:#efe9f8; --t-paper:#ffffff;
-  --t-ink:#2c2838; --t-stone:#6e6880; --t-mute:#a39bb3; --t-line:#e8e0f3;
-  --t-accent:#7d6bd0; --t-accent-d:#6553b8; --t-gold:#c99a3a;
+/* -------- THEME 3 · Amethyst -------- */
+[data-theme="amethyst"] {
+  --t-bg:#f6f2f9; --t-cream:#ebe1f1; --t-paper:#fffdf8;
+  --t-ink:#281a33; --t-stone:#6e6080; --t-mute:#a99fb5; --t-line:#e4d8ee;
+  --t-accent:#6a3aa0; --t-accent-d:#522b7e; --t-gold:#bf912f;
+  --nav-bg:#2e1a4a;
 }
-/* -------- THEME 4 · Butter -------- */
-[data-theme="butter"] {
-  --t-bg:#fdf8ec; --t-cream:#f8efd6; --t-paper:#ffffff;
-  --t-ink:#352f22; --t-stone:#7c7257; --t-mute:#aca184; --t-line:#efe4c7;
-  --t-accent:#e0962f; --t-accent-d:#c57e1f; --t-gold:#caa23c;
+/* -------- THEME 4 · Sapphire -------- */
+[data-theme="sapphire"] {
+  --t-bg:#eff3f8; --t-cream:#e0e9f2; --t-paper:#fffdf8;
+  --t-ink:#13213a; --t-stone:#5d6a7e; --t-mute:#9aa6b6; --t-line:#d3ddeb;
+  --t-accent:#1f4e8f; --t-accent-d:#163c70; --t-gold:#bf912f;
+  --nav-bg:#102b52;
 }
-/* keep accent-soft/vibe-tint in sync for non-default themes */
+/* keep accent-soft/vibe-tint/nav in sync for non-default themes */
 [data-theme] {
   --accent: var(--t-accent);
   --accent-soft: color-mix(in srgb, var(--t-accent) 12%, transparent);

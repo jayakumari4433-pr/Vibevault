@@ -71,6 +71,10 @@ export interface CouponResult {
   discount?: number;
   label?: string;
   message?: string;
+  // echoed so the client can recompute the discount live as the cart changes
+  type?: "percent" | "flat";
+  value?: number;
+  minOrder?: number;
 }
 
 export function validateCoupon(code: string, subtotal: number): CouponResult {
@@ -83,5 +87,5 @@ export function validateCoupon(code: string, subtotal: number): CouponResult {
   let discount = c.type === "percent" ? Math.round((subtotal * c.value) / 100) : c.value;
   discount = Math.min(discount, subtotal);
   const label = c.type === "percent" ? `${c.value}% off` : `₹${c.value} off`;
-  return { ok: true, code: c.code, discount, label };
+  return { ok: true, code: c.code, discount, label, type: c.type, value: c.value, minOrder: c.minOrder };
 }

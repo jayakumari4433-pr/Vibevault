@@ -10,6 +10,7 @@ import { vibeMap } from "@/lib/vibes";
 import { inr } from "@/lib/format";
 import { Icon } from "@/components/icons";
 import { AuthForm } from "@/components/AuthForm";
+import { CouponField } from "@/components/CouponField";
 import type { PaymentMode } from "@/lib/types";
 
 // ---- Razorpay Checkout (loaded from their CDN) ----
@@ -55,20 +56,14 @@ function loadRazorpay(): Promise<boolean> {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, count, clear, ready } = useCart();
+  const { items, subtotal, count, clear, ready, coupon, discount } = useCart();
   const { user, ready: authReady } = useAuth();
 
   const [payment, setPayment] = useState<PaymentMode>("prepaid");
   const [placing, setPlacing] = useState(false);
   const [addr, setAddr] = useState({ address: "", city: "", pincode: "" });
   const { freeShippingAbove, flatRate } = useShipping();
-  const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
-  const [couponMsg, setCouponMsg] = useState("");
-  const [applying, setApplying] = useState(false);
-
   const shipping = subtotal >= freeShippingAbove ? 0 : flatRate;
-  const discount = coupon?.discount ?? 0;
   const total = Math.max(0, subtotal + shipping - discount);
 
   if (!ready || !authReady) {
@@ -111,29 +106,6 @@ export default function CheckoutPage() {
     addr.address.trim().length > 4 &&
     addr.city.trim().length > 1 &&
     /^\d{6}$/.test(addr.pincode);
-
-  async function applyCoupon() {
-    if (!couponInput.trim()) return;
-    setApplying(true);
-    setCouponMsg("");
-    try {
-      const r = await fetch("/api/coupon", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: couponInput, subtotal }),
-      });
-      const d = await r.json();
-      if (d.ok) {
-        setCoupon({ code: d.code, discount: d.discount, label: d.label });
-      } else {
-        setCoupon(null);
-        setCouponMsg(d.message || "That code isn't valid.");
-      }
-    } catch {
-      setCouponMsg("Couldn't check that code.");
-    }
-    setApplying(false);
-  }
 
   async function placeCodOrder() {
     const res = await fetch("/api/checkout", {
@@ -317,39 +289,10 @@ export default function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            {/* promo code */}
+            {/* promo code (shared with cart + mini-cart) */}
             <div className="mt-5 border-t border-line pt-4">
-              {coupon ? (
-                <div className="flex items-center justify-between rounded-xl border border-clay/40 bg-[var(--accent-soft)] px-3 py-2.5">
-                  <span className="text-sm">
-                    <span className="font-bold text-ink">{coupon.code}</span>
-                    <span className="ml-2 text-stone">{coupon.label} applied 🎉</span>
-                  </span>
-                  <button
-                    onClick={() => { setCoupon(null); setCouponInput(""); setCouponMsg(""); }}
-                    className="text-xs font-medium text-clay hover:underline"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <label className="text-sm font-semibold text-ink">Have a promo code?</label>
-                  <div className="mt-2 flex gap-2">
-                    <input
-                      value={couponInput}
-                      onChange={(e) => { setCouponInput(e.target.value.toUpperCase()); setCouponMsg(""); }}
-                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }}
-                      placeholder="e.g. FIRST10"
-                      className="field uppercase"
-                    />
-                    <button onClick={applyCoupon} disabled={applying || !couponInput.trim()} className="btn btn-ghost shrink-0 px-4">
-                      {applying ? "…" : "Apply"}
-                    </button>
-                  </div>
-                  {couponMsg && <p className="mt-1.5 text-xs text-clay">{couponMsg}</p>}
-                </>
-              )}
+              <label className="mb-2 block text-sm font-semibold text-ink">Have a promo code?</label>
+              <CouponField />
             </div>
 
             <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">

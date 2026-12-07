@@ -19,7 +19,7 @@ const links = [
 ];
 
 export function Navbar() {
-  const { count, ready } = useCart();
+  const { count, ready, openCart } = useCart();
   const { user } = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -61,8 +61,9 @@ export function Navbar() {
           >
             {user ? `Hi, ${user.name.split(" ")[0]}` : "Log in"}
           </Link>
-          <Link
-            href="/cart"
+          <button
+            type="button"
+            onClick={openCart}
             className="relative rounded-full border border-line bg-paper p-2.5 text-ink transition-colors hover:bg-cream"
             aria-label={`Cart${ready && count ? `, ${count} items` : ""}`}
           >
@@ -72,7 +73,7 @@ export function Navbar() {
                 {count}
               </span>
             )}
-          </Link>
+          </button>
           <button
             className="rounded-full border border-line bg-paper p-2.5 text-ink md:hidden"
             onClick={() => setOpen((v) => !v)}

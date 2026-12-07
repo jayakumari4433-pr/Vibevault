@@ -3,20 +3,20 @@
 import { useEffect, useState } from "react";
 
 const THEMES = [
-  { id: "blush", label: "Blush", swatch: "#d9638a" },
-  { id: "mint", label: "Mint", swatch: "#3f9d78" },
-  { id: "lilac", label: "Lilac", swatch: "#7d6bd0" },
-  { id: "butter", label: "Butter", swatch: "#e0962f" },
+  { id: "wine", label: "Wine", swatch: "#7d1a35" },
+  { id: "emerald", label: "Emerald", swatch: "#1f6b4a" },
+  { id: "amethyst", label: "Amethyst", swatch: "#6a3aa0" },
+  { id: "sapphire", label: "Sapphire", swatch: "#1f4e8f" },
 ];
 const KEY = "vibevault.theme";
 
 export function ThemeSwitcher() {
-  const [theme, setTheme] = useState("blush");
+  const [theme, setTheme] = useState("wine");
 
   useEffect(() => {
-    let saved = "blush";
+    let saved = "wine";
     try {
-      saved = localStorage.getItem(KEY) || "blush";
+      saved = localStorage.getItem(KEY) || "wine";
     } catch {
       /* ignore */
     }
