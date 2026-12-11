@@ -19,6 +19,7 @@ const SPARKLE_THEMES: Record<string, Palette> = {
   cottagecore: { kind: "spark", colors: ["#c96a93", "#7fa368", "#f3d57a"] },
   royalcore: { kind: "star", colors: ["#f0cf78", "#4a6fd0", "#ffffff"] },
   "festive-gold": { kind: "spark", colors: ["#f0cf78", "#d4a017", "#e2604f"] },
+  "mystic-nature": { kind: "spark", colors: ["#5c8a3a", "#a9cf7a", "#d4b94a"] },
 };
 
 const STAR_CLIP = "polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)";

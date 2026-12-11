@@ -34,14 +34,6 @@ const TRUST = [
   ["sparkle", "Skin-Friendly", "& Durable"],
 ] as const;
 
-const JEWEL_TYPES = [
-  ["📿", "Necklaces"],
-  ["💎", "Earrings"],
-  ["💍", "Rings"],
-  ["🔗", "Bracelets"],
-  ["✨", "Charms & More"],
-] as const;
-
 const FAQS = [
   ["How many items are in the box?", "Each box includes 5–7 hand-picked jewellery pieces, curated to the theme."],
   ["Will I get the same items as others?", "No — every box is a unique surprise. The exact pieces stay a mystery until you open it."],
@@ -57,7 +49,7 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
   const others = VIBE_BOXES.filter((x) => x.slug !== v.slug).slice(0, 5);
   const original = Math.round(v.price / 0.75);
   const save = original - v.price;
-  const gallery = (v.gallery ?? [v.img, v.box, v.inside]).filter(Boolean) as string[];
+  const gallery = [v.img].filter(Boolean) as string[];
   const RATING = 4.9;
   const REVIEW_COUNT = 728;
   const real = listApprovedReviews().slice(0, 3);
@@ -79,16 +71,16 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
   ] as const;
 
   const WHY = [
-    "A unique, thrill-filled unboxing experience",
-    "Curated with love and a captivating theme",
-    "Perfect for gifting (or treating yourself!)",
-    "Limited edition — once it's gone, it's gone",
-  ];
+    ["sparkle", "A unique, thrill-filled unboxing experience"],
+    ["heart", "Curated with love and a captivating theme"],
+    ["box", "Perfect for gifting (or treating yourself!)"],
+    ["star", "Limited edition — once it's gone, it's gone"],
+  ] as const;
 
   const STEPS = [
     ["cart", "Order Your Box", "Choose your favourite mystery box."],
     ["box", "We Curate It", "Our team hand-picks surprise jewellery for you."],
-    ["heart", "Unbox the Magic", "Receive your box and discover what's inside!"],
+    ["sparkle", "Unbox the Magic", "Receive your box and discover what's inside!"],
   ] as const;
 
   return (
@@ -105,9 +97,9 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
           <span className="text-stone">{v.name}</span>
         </nav>
 
-        <div className="mt-6 grid items-center gap-10 lg:grid-cols-[2fr_3fr]">
+        <div className={`mt-6 grid items-center gap-10 ${v.heroImageLeft ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_3fr]"}`}>
           {/* info */}
-          <div className="lg:order-1">
+          <div className={v.heroImageLeft ? "lg:order-2" : "lg:order-1"}>
             <span className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-white" style={{ background: v.deep }}>Bestseller</span>
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl" style={{ color: v.deep }}>{v.name} Mystery Box</h1>
             <p className="mt-3 max-w-md text-stone">{v.tagline}</p>
@@ -142,7 +134,7 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
           </div>
 
           {/* gallery */}
-          <div className="lg:order-2">
+          <div className={v.heroImageLeft ? "lg:order-1" : "lg:order-2"}>
             {gallery.length > 0 ? (
               <VibeGallery images={gallery} name={v.name} />
             ) : (
@@ -175,10 +167,10 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
         <div className="grid items-center gap-10 md:grid-cols-2">
           {v.inside ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={v.inside} alt={`Inside the ${v.name} box`} className="w-full rounded-[var(--radius-soft)] border border-line object-cover shadow-[var(--shadow-lift)]" />
+            <img src={v.inside} alt={`Inside the ${v.name} box`} className="aspect-[4/3] w-full rounded-[var(--radius-soft)] border border-line object-cover shadow-[var(--shadow-soft)]" />
           ) : v.img ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={v.img} alt={v.name} className="w-full rounded-[var(--radius-soft)] border border-line object-cover shadow-[var(--shadow-lift)]" />
+            <img src={v.img} alt={v.name} className="aspect-[4/3] w-full rounded-[var(--radius-soft)] border border-line object-cover shadow-[var(--shadow-soft)]" />
           ) : (
             <div className="grid aspect-[4/3] w-full place-items-center rounded-[var(--radius-soft)] text-8xl" style={{ background: `linear-gradient(140deg, ${v.from}, ${v.to})` }}>{v.emoji}</div>
           )}
@@ -189,18 +181,23 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
               A hand-picked surprise collection of jewellery pieces that match the {v.name} theme. You could
               receive any combination of:
             </p>
-            {v.types ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={v.types} alt="Jewellery types you could receive" className="mt-6 w-full" />
-            ) : (
-              <div className="mt-6 grid grid-cols-5 gap-3 text-center">
-                {JEWEL_TYPES.map(([emoji, label]) => (
-                  <div key={label}>
-                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-full text-2xl" style={{ background: `color-mix(in srgb, ${v.deep} 10%, transparent)` }}>{emoji}</div>
-                    <div className="mt-1.5 text-xs font-medium text-ink">{label}</div>
+            {v.typeCards ? (
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {v.typeCards.map((t) => (
+                  <div key={t.label} className="text-center">
+                    <div className="overflow-hidden rounded-xl border border-line shadow-[var(--shadow-soft)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={t.img} alt={t.label} className="aspect-square w-full object-cover" />
+                    </div>
+                    <div className="mt-2 flex items-center justify-center gap-1 text-xs font-medium text-ink">
+                      <span style={{ color: v.deep }}>🌿</span> {t.label}
+                    </div>
                   </div>
                 ))}
               </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={v.types ?? "/images/vibe/types-default.jpg"} alt="Jewellery types you could receive" className="mt-6 w-full" />
             )}
             <div className="mt-6 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: `color-mix(in srgb, ${v.deep} 8%, transparent)`, color: v.deep }}>
               🎁 Each box includes 5–7 jewellery pieces. The exact items remain a surprise!
@@ -211,22 +208,39 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
 
       {/* ---------------- WHY YOU'LL LOVE IT ---------------- */}
       <section className="vv-container">
-        <div className="relative overflow-hidden rounded-[var(--radius-soft)] px-6 py-12 md:px-10" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${v.deep} 72%, #000), ${v.deep})`, minHeight: "21rem" }}>
+        <div className="relative overflow-hidden rounded-[var(--radius-soft)] px-6 py-8 md:px-10" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${v.deep} 72%, #000), ${v.deep})`, minHeight: "20rem" }}>
+          {/* soft colour glows for depth */}
+          <div className="pointer-events-none absolute inset-0 opacity-50">
+            <div className="absolute left-[8%] top-[-4rem] h-60 w-60 rounded-full blur-3xl" style={{ background: `color-mix(in srgb, ${v.to} 55%, transparent)` }} />
+            <div className="absolute right-[10%] bottom-[-4rem] h-60 w-60 rounded-full blur-3xl" style={{ background: `color-mix(in srgb, ${v.from} 65%, transparent)` }} />
+          </div>
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40"
+            style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)", backgroundSize: "24px 24px" }}
+            aria-hidden
+          />
           {v.char && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.char} alt="" aria-hidden className="pointer-events-none absolute bottom-0 left-2 hidden h-[94%] w-auto object-contain drop-shadow-2xl lg:block" />
           )}
-          {v.box && (
+          {v.box ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.box} alt="" aria-hidden className="pointer-events-none absolute bottom-10 right-4 hidden h-36 w-auto object-contain drop-shadow-2xl lg:block" />
-          )}
-          <div className="relative mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-3xl font-bold md:text-4xl" style={{ color: "#fff" }}>Why You&apos;ll Love It?</h2>
+          ) : v.giftbox ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={v.giftbox} alt="" aria-hidden className="pointer-events-none absolute bottom-8 right-6 hidden h-32 w-32 rounded-2xl object-cover shadow-xl ring-1 ring-white/20 lg:block" />
+          ) : null}
+
+          <div className="relative">
+            <h2 className="text-center font-display text-3xl font-bold md:text-4xl" style={{ color: "#fff" }}>Why You&apos;ll Love It?</h2>
+            <p className="mx-auto mt-3 max-w-md text-center text-white/70">
+              A few little reasons the {v.name} box is impossible not to love. 💝
+            </p>
             <ul className="mx-auto mt-6 grid max-w-xl gap-x-6 gap-y-3 text-left sm:grid-cols-2">
-              {WHY.map((w) => (
-                <li key={w} className="flex items-start gap-3 text-white/90">
+              {WHY.map(([, text]) => (
+                <li key={text} className="flex items-start gap-3 text-white/90">
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white"><Icon.check width={13} height={13} /></span>
-                  <span className="font-medium">{w}</span>
+                  <span className="font-medium">{text}</span>
                 </li>
               ))}
             </ul>
@@ -297,7 +311,7 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
 
       {/* ---------------- FAQ + CTA ---------------- */}
       <section className="vv-container py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <h2 className="font-display text-3xl font-bold text-ink">Frequently Asked Questions</h2>
             <div className="mt-6 divide-y divide-line border-y border-line">
@@ -313,11 +327,21 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
             </div>
           </div>
 
-          <div className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-soft)] p-8 text-white" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${v.deep} 72%, #000), ${v.deep})` }}>
-            <h3 className="font-display text-3xl font-bold" style={{ color: "#fff" }}>Ready for a Surprise?</h3>
-            <p className="mt-2 text-white/75">Treat yourself (or someone special) to a box full of charm and mystery.</p>
-            <div className="mt-5">
-              <VibeBuy slug={v.slug} name={`${v.name} Mystery Box`} price={v.price} label="Get Your Mystery Box" />
+          <div className="relative overflow-hidden rounded-[var(--radius-soft)] text-white shadow-[var(--shadow-lift)]" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${v.deep} 72%, #000), ${v.deep})` }}>
+            <div className="grid sm:grid-cols-[1fr_1.15fr]">
+              {v.giftbox && (
+                <div className="relative h-52 sm:h-auto">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={v.giftbox} alt={`${v.name} gift box`} className="h-full w-full object-cover sm:absolute sm:inset-0" />
+                </div>
+              )}
+              <div className="flex flex-col justify-center p-7 md:p-8">
+                <h3 className="font-display text-2xl font-bold md:text-3xl" style={{ color: "#fff" }}>Ready for a Surprise? ✨</h3>
+                <p className="mt-2 text-white/75">Pick your theme, unbox the magic, and add a little mystery to your jewellery collection.</p>
+                <div className="mt-5">
+                  <VibeBuy slug={v.slug} name={`${v.name} Mystery Box`} price={v.price} label="Get Your Mystery Box" />
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -21,7 +21,7 @@ export function VibeGallery({ images, name }: { images: string[]; name: string }
         )}
       </div>
       {n > 1 && (
-        <div className="mt-3 grid grid-cols-5 gap-2">
+        <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(n, 6)}, minmax(0,1fr))` }}>
           {images.map((im, i) => (
             <button
               key={i}
