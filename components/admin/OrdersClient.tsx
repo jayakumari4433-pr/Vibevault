@@ -83,6 +83,9 @@ export function OrdersClient({ orders }: { orders: DbOrder[] }) {
                   {o.vibe && <VibeBadge vibe={o.vibe as VibeSlug} />}
                   <span className="text-sm text-stone">{boxSummary(o)}</span>
                   {o.colour && <span className="rounded-full bg-cream px-2 py-0.5 text-xs text-stone">🎨 {o.colour}</span>}
+                  {o.gifts && o.gifts > 0 ? (
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-clay-deep">🎁 {o.gifts} gift{o.gifts === 1 ? "" : "s"} to pack</span>
+                  ) : null}
                 </div>
               </div>
 

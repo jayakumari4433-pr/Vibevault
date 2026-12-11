@@ -31,7 +31,12 @@ interface CartContextValue {
   couponBelowMin: boolean;
   applyCoupon: (code: string) => Promise<{ ok: boolean; message?: string }>;
   removeCoupon: () => void;
+  // lucky-draw surprise gifts
+  luckyGifts: number;
+  setLuckyGifts: (n: number) => void;
 }
+
+const LUCKY_KEY = "vibevault.lucky";
 
 export interface AppliedCoupon {
   code: string;
@@ -66,6 +71,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [luckyGifts, setLuckyGiftsState] = useState(0);
+  const setLuckyGifts = useCallback((n: number) => {
+    setLuckyGiftsState(n);
+    try {
+      localStorage.setItem(LUCKY_KEY, String(n));
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -75,6 +89,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const rawC = localStorage.getItem(COUPON_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (rawC) setCoupon(JSON.parse(rawC));
+      const rawL = localStorage.getItem(LUCKY_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (rawL) setLuckyGiftsState(Number(rawL) || 0);
     } catch {
       /* ignore */
     }
@@ -175,6 +192,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items, count, subtotal, add, remove, setQty, clear, ready,
         isOpen, openCart, closeCart,
         coupon, discount, couponBelowMin, applyCoupon, removeCoupon,
+        luckyGifts, setLuckyGifts,
       }}
     >
       {children}

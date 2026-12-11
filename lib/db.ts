@@ -32,6 +32,7 @@ export interface DbOrder {
   vibe: string | null;
   colour: string | null;
   note: string | null;
+  gifts?: number | null;
   placed_at: string;
   order_items: DbOrderItem[];
 }
@@ -130,6 +131,7 @@ export interface CreateOrderInput {
   };
   amount: number;
   shipping: number;
+  gifts?: number;
 }
 
 export async function createOrder(input: CreateOrderInput): Promise<string> {
@@ -157,7 +159,7 @@ export async function createOrder(input: CreateOrderInput): Promise<string> {
   }
 
   const first = items[0];
-  const { error: orderErr } = await sb.from("orders").insert({
+  const orderRow: Record<string, unknown> = {
     id: orderId,
     customer_id: customerId,
     customer_name: customer.name,
@@ -173,7 +175,15 @@ export async function createOrder(input: CreateOrderInput): Promise<string> {
     vibe: first?.vibe ?? null,
     colour: first?.colour ?? null,
     note: first?.note ?? null,
-  });
+    gifts: input.gifts ?? 0,
+  };
+  let { error: orderErr } = await sb.from("orders").insert(orderRow);
+  // If the `gifts` column hasn't been added yet, retry without it so checkout still works.
+  if (orderErr && /gifts/i.test(orderErr.message ?? "")) {
+    const { gifts: _omit, ...rest } = orderRow;
+    void _omit;
+    ({ error: orderErr } = await sb.from("orders").insert(rest));
+  }
   if (orderErr) throw orderErr;
 
   const rows = items.map((i) => ({

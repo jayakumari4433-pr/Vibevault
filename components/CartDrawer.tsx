@@ -10,7 +10,7 @@ import { CouponField } from "./CouponField";
 import { getProduct } from "@/lib/products";
 
 export function CartDrawer() {
-  const { items, subtotal, count, setQty, remove, isOpen, closeCart, coupon, discount } = useCart();
+  const { items, subtotal, count, setQty, remove, isOpen, closeCart, coupon, discount, luckyGifts } = useCart();
 
   // lock page scroll + close on Escape while open
   useEffect(() => {
@@ -119,6 +119,14 @@ export function CartDrawer() {
             </div>
 
             <div className="space-y-3 border-t border-line p-5">
+              {luckyGifts > 0 && (
+                <div className="flex items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-sm text-ink">
+                  <span className="text-base">🎁</span>
+                  <span>
+                    <span className="font-bold">{luckyGifts} surprise gift{luckyGifts === 1 ? "" : "s"}</span> unlocked · free
+                  </span>
+                </div>
+              )}
               <CouponField />
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-sm">

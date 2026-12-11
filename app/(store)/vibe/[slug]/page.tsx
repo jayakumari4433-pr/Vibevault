@@ -1,0 +1,355 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { VIBE_BOXES, getVibe } from "@/components/VibeBoxes";
+import { VibeBuy } from "@/components/VibeBuy";
+import { VibeSparkle } from "@/components/VibeSparkle";
+import { VibeGallery } from "@/components/VibeGallery";
+import { listApprovedReviews } from "@/lib/reviews-store";
+import { Stars } from "@/components/Stars";
+import { inr } from "@/lib/format";
+import { Icon } from "@/components/icons";
+
+export function generateStaticParams() {
+  return VIBE_BOXES.map((v) => ({ slug: v.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const v = getVibe(slug);
+  if (!v) return { title: "Mystery Box" };
+  return {
+    title: `${v.name} Mystery Box`,
+    description: `${v.tagline} A hand-packed ${v.name} jewellery mystery box with 5–7 surprise pieces, from ${inr(v.price)}.`,
+    alternates: { canonical: `/vibe/${v.slug}` },
+    openGraph: { title: `${v.name} Mystery Box · Clue & Charm`, description: v.tagline, url: `/vibe/${v.slug}`, type: "website", images: v.img ? [{ url: v.img }] : undefined },
+  };
+}
+
+const TRUST = [
+  ["truck", "Free Shipping", "over ₹999"],
+  ["box", "Secure Packaging", "Gift Ready"],
+  ["refresh", "Easy Returns", "Within 7 Days"],
+  ["lock", "100% Secure", "Payment"],
+  ["sparkle", "Skin-Friendly", "& Durable"],
+] as const;
+
+const JEWEL_TYPES = [
+  ["📿", "Necklaces"],
+  ["💎", "Earrings"],
+  ["💍", "Rings"],
+  ["🔗", "Bracelets"],
+  ["✨", "Charms & More"],
+] as const;
+
+const FAQS = [
+  ["How many items are in the box?", "Each box includes 5–7 hand-picked jewellery pieces, curated to the theme."],
+  ["Will I get the same items as others?", "No — every box is a unique surprise. The exact pieces stay a mystery until you open it."],
+  ["Can I gift this to someone?", "Absolutely. Every box arrives gift-ready in premium packaging."],
+  ["What is the return or exchange policy?", "Because each box is a surprise, mystery boxes aren't returnable — but if anything arrives damaged, message us and we'll make it right."],
+] as const;
+
+export default async function VibePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const v = getVibe(slug);
+  if (!v) notFound();
+
+  const others = VIBE_BOXES.filter((x) => x.slug !== v.slug).slice(0, 5);
+  const original = Math.round(v.price / 0.75);
+  const save = original - v.price;
+  const gallery = (v.gallery ?? [v.img, v.box, v.inside]).filter(Boolean) as string[];
+  const RATING = 4.9;
+  const REVIEW_COUNT = 728;
+  const real = listApprovedReviews().slice(0, 3);
+  const sampleReviews = [
+    { id: "s1", name: "Ritika S.", rating: 5, text: "The packaging is so beautiful and the jewellery is even better! Totally worth it.", photo: gallery[2] ?? v.img },
+    { id: "s2", name: "Ananya P.", rating: 5, text: "Loved the surprise! Everything fits the theme perfectly.", photo: gallery[0] ?? v.img },
+    { id: "s3", name: "Megha K.", rating: 5, text: "Such unique pieces! Felt like opening a little treasure box.", photo: gallery[1] ?? v.img },
+  ];
+  const reviewCards =
+    real.length >= 3
+      ? real.map((r) => ({ id: r.id, name: r.name, rating: r.rating, text: r.text, photo: r.media?.[0]?.url ?? gallery[0] ?? v.img }))
+      : sampleReviews;
+
+  const FEATURES = [
+    ["box", "5–7 Mystery Jewellery Pieces"],
+    ["sparkle", "Premium, Long-Lasting Quality"],
+    ["heart", `Curated with a ${v.name} Theme`],
+    ["star", "Every Box is a Surprise"],
+  ] as const;
+
+  const WHY = [
+    "A unique, thrill-filled unboxing experience",
+    "Curated with love and a captivating theme",
+    "Perfect for gifting (or treating yourself!)",
+    "Limited edition — once it's gone, it's gone",
+  ];
+
+  const STEPS = [
+    ["cart", "Order Your Box", "Choose your favourite mystery box."],
+    ["box", "We Curate It", "Our team hand-picks surprise jewellery for you."],
+    ["heart", "Unbox the Magic", "Receive your box and discover what's inside!"],
+  ] as const;
+
+  return (
+    <>
+      <VibeSparkle slug={v.slug} />
+
+      {/* ---------------- PRODUCT HERO ---------------- */}
+      <section className="vv-container pt-6">
+        <nav className="text-sm text-mute">
+          <Link href="/" className="hover:text-ink">Home</Link>
+          <span className="mx-2">/</span>
+          <Link href="/#mystery-box" className="hover:text-ink">Mystery Boxes</Link>
+          <span className="mx-2">/</span>
+          <span className="text-stone">{v.name}</span>
+        </nav>
+
+        <div className="mt-6 grid items-center gap-10 lg:grid-cols-[2fr_3fr]">
+          {/* info */}
+          <div className="lg:order-1">
+            <span className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-white" style={{ background: v.deep }}>Bestseller</span>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl" style={{ color: v.deep }}>{v.name} Mystery Box</h1>
+            <p className="mt-3 max-w-md text-stone">{v.tagline}</p>
+
+            <div className="mt-4 inline-flex items-center gap-2 text-sm">
+              <Stars rating={RATING} /> <span className="font-bold text-ink">{RATING}</span>
+              <span className="text-stone">({REVIEW_COUNT} reviews)</span>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <span className="text-3xl font-bold text-ink">{inr(v.price)}</span>
+              <span className="text-lg text-mute line-through">{inr(original)}</span>
+              <span className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: `color-mix(in srgb, ${v.deep} 12%, transparent)`, color: v.deep }}>You save {inr(save)} (25% Off)</span>
+            </div>
+
+            <ul className="mt-6 space-y-2.5">
+              {FEATURES.map(([icon, text]) => {
+                const I = Icon[icon as keyof typeof Icon];
+                return (
+                  <li key={text} className="flex items-center gap-3 text-ink">
+                    <I width={18} height={18} style={{ color: v.deep }} />
+                    <span className="font-medium">{text}</span>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-7 flex items-center gap-3">
+              <VibeBuy slug={v.slug} name={`${v.name} Mystery Box`} price={v.price} label="Add to Cart" variant="deep" color={v.deep} />
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-line text-stone" aria-hidden><Icon.heart width={20} height={20} /></span>
+            </div>
+          </div>
+
+          {/* gallery */}
+          <div className="lg:order-2">
+            {gallery.length > 0 ? (
+              <VibeGallery images={gallery} name={v.name} />
+            ) : (
+              <div className="grid aspect-[4/3] w-full place-items-center rounded-[var(--radius-soft)] text-8xl" style={{ background: `linear-gradient(140deg, ${v.from}, ${v.to})` }}>{v.emoji}</div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- TRUST STRIP ---------------- */}
+      <section className="vv-container mt-12">
+        <div className="card grid grid-cols-2 gap-4 px-6 py-5 sm:grid-cols-3 lg:grid-cols-5">
+          {TRUST.map(([icon, a, b]) => {
+            const I = Icon[icon as keyof typeof Icon];
+            return (
+              <div key={a} className="flex items-center gap-2.5">
+                <I width={20} height={20} style={{ color: v.deep }} />
+                <div className="text-sm leading-tight">
+                  <div className="font-semibold text-ink">{a}</div>
+                  <div className="text-xs text-stone">{b}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ---------------- WHAT'S INSIDE ---------------- */}
+      <section className="vv-container py-16">
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          {v.inside ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={v.inside} alt={`Inside the ${v.name} box`} className="w-full rounded-[var(--radius-soft)] border border-line object-cover shadow-[var(--shadow-lift)]" />
+          ) : v.img ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={v.img} alt={v.name} className="w-full rounded-[var(--radius-soft)] border border-line object-cover shadow-[var(--shadow-lift)]" />
+          ) : (
+            <div className="grid aspect-[4/3] w-full place-items-center rounded-[var(--radius-soft)] text-8xl" style={{ background: `linear-gradient(140deg, ${v.from}, ${v.to})` }}>{v.emoji}</div>
+          )}
+
+          <div>
+            <h2 className="font-display text-4xl font-bold text-ink">What&apos;s Inside?</h2>
+            <p className="mt-3 max-w-md text-stone">
+              A hand-picked surprise collection of jewellery pieces that match the {v.name} theme. You could
+              receive any combination of:
+            </p>
+            {v.types ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={v.types} alt="Jewellery types you could receive" className="mt-6 w-full" />
+            ) : (
+              <div className="mt-6 grid grid-cols-5 gap-3 text-center">
+                {JEWEL_TYPES.map(([emoji, label]) => (
+                  <div key={label}>
+                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-full text-2xl" style={{ background: `color-mix(in srgb, ${v.deep} 10%, transparent)` }}>{emoji}</div>
+                    <div className="mt-1.5 text-xs font-medium text-ink">{label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-6 flex items-center gap-2 rounded-xl px-4 py-3 text-sm" style={{ background: `color-mix(in srgb, ${v.deep} 8%, transparent)`, color: v.deep }}>
+              🎁 Each box includes 5–7 jewellery pieces. The exact items remain a surprise!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- WHY YOU'LL LOVE IT ---------------- */}
+      <section className="vv-container">
+        <div className="relative overflow-hidden rounded-[var(--radius-soft)] px-6 py-12 md:px-10" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${v.deep} 72%, #000), ${v.deep})`, minHeight: "21rem" }}>
+          {v.char && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={v.char} alt="" aria-hidden className="pointer-events-none absolute bottom-0 left-2 hidden h-[94%] w-auto object-contain drop-shadow-2xl lg:block" />
+          )}
+          {v.box && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={v.box} alt="" aria-hidden className="pointer-events-none absolute bottom-10 right-4 hidden h-36 w-auto object-contain drop-shadow-2xl lg:block" />
+          )}
+          <div className="relative mx-auto max-w-2xl text-center">
+            <h2 className="font-display text-3xl font-bold md:text-4xl" style={{ color: "#fff" }}>Why You&apos;ll Love It?</h2>
+            <ul className="mx-auto mt-6 grid max-w-xl gap-x-6 gap-y-3 text-left sm:grid-cols-2">
+              {WHY.map((w) => (
+                <li key={w} className="flex items-start gap-3 text-white/90">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white"><Icon.check width={13} height={13} /></span>
+                  <span className="font-medium">{w}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- HOW IT WORKS ---------------- */}
+      <section className="vv-container py-16">
+        <div className="flex items-center justify-center gap-4">
+          <span className="h-px w-12" style={{ background: `color-mix(in srgb, ${v.deep} 45%, transparent)` }} />
+          <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">How It Works?</h2>
+          <span className="h-px w-12" style={{ background: `color-mix(in srgb, ${v.deep} 45%, transparent)` }} />
+        </div>
+        <div className="mt-10 flex flex-col items-center justify-center gap-6 md:flex-row md:gap-5">
+          {STEPS.map(([icon, title, text], i) => {
+            const I = Icon[icon as keyof typeof Icon];
+            return (
+              <div key={title} className="flex items-center gap-5">
+                <div className="flex items-center gap-3 text-left">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in srgb, ${v.deep} 12%, transparent)`, color: v.deep }}>
+                    <I width={24} height={24} />
+                  </span>
+                  <div>
+                    <h3 className="font-bold text-ink">{i + 1}. {title}</h3>
+                    <p className="mt-0.5 max-w-[13rem] text-sm text-stone">{text}</p>
+                  </div>
+                </div>
+                {i < STEPS.length - 1 && <span className="hidden text-2xl text-mute md:block">›</span>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ---------------- REVIEWS ---------------- */}
+      <section className="border-y border-line surface-cream">
+        <div className="vv-container py-16">
+          <h2 className="flex items-center justify-center gap-2 text-center font-display text-3xl font-bold text-ink sm:text-4xl">
+            Loved by 10,000+ Charmers <Icon.heart width={24} height={24} className="text-clay" />
+          </h2>
+          <div className="mt-10 grid gap-6 lg:grid-cols-[14rem_1fr]">
+            <div className="card flex flex-col items-center justify-center p-8 text-center">
+              <div className="text-5xl font-bold text-ink">{RATING}<span className="text-2xl text-mute">/5</span></div>
+              <div className="mt-2"><Stars rating={RATING} size={20} /></div>
+              <div className="mt-2 text-sm text-stone">{REVIEW_COUNT} Verified Reviews</div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {reviewCards.map((r) => (
+                <div key={r.id} className="card flex gap-3 p-4">
+                  {r.photo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.photo} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1 text-sm font-bold text-ink">
+                      {r.name} <Icon.check width={13} height={13} className="text-clay" />
+                    </div>
+                    <div className="mt-0.5"><Stars rating={r.rating} size={13} /></div>
+                    <p className="mt-1 text-xs leading-snug text-stone">“{r.text}”</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- FAQ + CTA ---------------- */}
+      <section className="vv-container py-16">
+        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-ink">Frequently Asked Questions</h2>
+            <div className="mt-6 divide-y divide-line border-y border-line">
+              {FAQS.map(([q, a]) => (
+                <details key={q} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-ink">
+                    {q}
+                    <span className="text-xl text-stone transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-2 text-sm text-stone">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-soft)] p-8 text-white" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${v.deep} 72%, #000), ${v.deep})` }}>
+            <h3 className="font-display text-3xl font-bold" style={{ color: "#fff" }}>Ready for a Surprise?</h3>
+            <p className="mt-2 text-white/75">Treat yourself (or someone special) to a box full of charm and mystery.</p>
+            <div className="mt-5">
+              <VibeBuy slug={v.slug} name={`${v.name} Mystery Box`} price={v.price} label="Get Your Mystery Box" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- OTHER VIBES ---------------- */}
+      <section className="border-t border-line surface-cream">
+        <div className="vv-container py-14">
+          <h2 className="text-center text-2xl font-bold text-ink">Explore other vibes</h2>
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {others.map((o) => (
+              <Link
+                key={o.slug}
+                href={`/vibe/${o.slug}`}
+                className="lift group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
+                style={{ background: `linear-gradient(150deg, ${o.from}, ${o.to})` }}
+              >
+                {o.img && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={o.img} alt={o.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/15" />
+                <span className="relative text-3xl drop-shadow-md">{o.emoji}</span>
+                <div className="relative">
+                  <h3 className="font-display text-sm font-bold leading-tight drop-shadow">{o.name}</h3>
+                  <span className="text-xs font-semibold text-white/90">from {inr(o.price)} →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

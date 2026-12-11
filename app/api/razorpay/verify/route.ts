@@ -46,6 +46,7 @@ export async function POST(req: Request) {
         payment: "prepaid",
         amount,
         shipping: Number(shipping) || 0,
+        gifts: Number(body?.gifts) || 0,
         customer: {
           name: customer?.name ?? "",
           phone: customer?.phone ?? "",

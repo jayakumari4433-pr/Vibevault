@@ -22,14 +22,14 @@ export function NewsletterSignup() {
 
   if (done) {
     return (
-      <p className="inline-flex items-center gap-2 text-ink">
-        <Icon.check width={18} height={18} className="text-clay" /> You&apos;re on the list 🤍
+      <p className="inline-flex items-center gap-2 font-semibold text-white">
+        <Icon.check width={18} height={18} className="text-gold" /> You&apos;re on the list 🤍
       </p>
     );
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto flex max-w-md flex-col gap-2 sm:flex-row">
+    <form onSubmit={submit} className="mx-auto flex max-w-md flex-col gap-2 sm:flex-row md:mx-0">
       <input
         type="email"
         value={email}
@@ -38,7 +38,12 @@ export function NewsletterSignup() {
         className="field flex-1"
         aria-label="Email for newsletter"
       />
-      <button type="submit" disabled={!ok} className="btn btn-accent shrink-0 px-6">
+      <button
+        type="submit"
+        disabled={!ok}
+        className="btn shrink-0 px-6 font-bold shadow-lg"
+        style={{ background: "linear-gradient(100deg, #f6d781, #e3b24a 55%, #c98f28)", color: "#4a1020" }}
+      >
         Get 10% off
       </button>
     </form>

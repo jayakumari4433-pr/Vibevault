@@ -38,6 +38,10 @@
 @keyframes popIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
 @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 @keyframes revealUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+@keyframes shimmer { from{background-position:0% 50%} to{background-position:-200% 50%} }
+@keyframes sheen { 0%{transform:translateX(-160%) skewX(-18deg)} 100%{transform:translateX(320%) skewX(-18deg)} }
+@keyframes glowPulse { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:.85;transform:scale(1.06)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
 
 /* ============================================================
    Clue & Charm — Luxury. Warm cream + jewel tone + gold.
@@ -101,8 +105,10 @@ h1,h2,h3,h4,.font-display { font-family: var(--font-display); letter-spacing: -0
 .vv-container { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
 
 .text-gradient {
-  background: linear-gradient(100deg, var(--color-clay), var(--color-gold));
+  background: linear-gradient(100deg, var(--color-clay), var(--color-gold), var(--color-clay));
+  background-size: 200% auto;
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
 }
 
 .card {
@@ -123,10 +129,17 @@ h1,h2,h3,h4,.font-display { font-family: var(--font-display); letter-spacing: -0
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-primary, .btn-accent {
+  position: relative; overflow: hidden;
   background: linear-gradient(100deg, var(--color-clay), var(--color-clay-deep));
   color: #fff; box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--color-clay) 70%, transparent);
 }
-.btn-primary:hover, .btn-accent:hover { transform: translateY(-1px); }
+.btn-primary::after, .btn-accent::after {
+  content: ""; position: absolute; top: 0; left: 0; height: 100%; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  transform: translateX(-160%) skewX(-18deg); pointer-events: none;
+}
+.btn-primary:hover, .btn-accent:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px color-mix(in srgb, var(--color-clay) 75%, transparent); }
+.btn-primary:hover::after, .btn-accent:hover::after { animation: sheen 0.85s ease; }
 .btn-ghost { background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-line); }
 .btn-ghost:hover { background: var(--color-cream); }
 
@@ -152,6 +165,12 @@ h1,h2,h3,h4,.font-display { font-family: var(--font-display); letter-spacing: -0
 .animate-float { animation: var(--animate-float); }
 .lift { transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease; }
 .lift:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); }
+
+/* soft pulsing glow — place in a -z-10 layer behind a focal element */
+.glow-pulse {
+  background: radial-gradient(closest-side, var(--accent-soft), transparent 70%);
+  animation: glowPulse 5s ease-in-out infinite;
+}
 
 /* scroll reveal */
 .reveal { opacity: 0; transform: translateY(22px);

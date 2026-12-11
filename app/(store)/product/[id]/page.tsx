@@ -9,13 +9,27 @@ import { ReviewForm } from "@/components/ReviewForm";
 import { UserReviewCard } from "@/components/UserReviewCard";
 import { Stars } from "@/components/Stars";
 import { Icon } from "@/components/icons";
+import { JsonLd, SITE_URL } from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const p = readCatalog().products.find((x) => x.id === id);
-  return { title: p ? p.name : "Product" };
+  if (!p) return { title: "Product" };
+  const desc = p.blurb?.trim() || `${p.name} — a hand-packed Clue & Charm surprise. Secure checkout, UPI, Card & COD.`;
+  return {
+    title: p.name,
+    description: desc,
+    alternates: { canonical: `/product/${p.id}` },
+    openGraph: {
+      title: `${p.name} · Clue & Charm`,
+      description: desc,
+      url: `/product/${p.id}`,
+      type: "website",
+      images: p.image ? [{ url: p.image }] : undefined,
+    },
+  };
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,8 +42,57 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const reviews = reviewsForProduct(product.name);
   const avg = averageRating(reviews);
 
+  const productLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.image ? [`${SITE_URL}${product.image}`] : undefined,
+    description: product.blurb?.trim() || `${product.name} — a hand-packed Clue & Charm surprise.`,
+    brand: { "@type": "Brand", name: "Clue & Charm" },
+    offers: {
+      "@type": "Offer",
+      price: product.price,
+      priceCurrency: "INR",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}/product/${product.id}`,
+    },
+    ...(reviews.length > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: avg,
+            reviewCount: reviews.length,
+          },
+          review: reviews.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+            author: { "@type": "Person", name: r.name },
+            reviewBody: r.text,
+          })),
+        }
+      : {}),
+  };
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE_URL}/products` },
+      ...(category
+        ? [{ "@type": "ListItem", position: 2, name: category.name, item: `${SITE_URL}/category/${category.slug}` }]
+        : []),
+      {
+        "@type": "ListItem",
+        position: category ? 3 : 2,
+        name: product.name,
+        item: `${SITE_URL}/product/${product.id}`,
+      },
+    ],
+  };
+
   return (
     <div className="vv-container py-12">
+      <JsonLd data={[productLd, breadcrumbLd]} />
       <nav className="text-sm text-mute">
         <Link href="/products" className="hover:text-ink">Shop</Link>
         {category && (<><span className="mx-2">/</span><Link href={`/category/${category.slug}`} className="hover:text-ink">{category.name}</Link></>)}

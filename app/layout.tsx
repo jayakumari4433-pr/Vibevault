@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, DM_Sans } from "next/font/google";
+import { JsonLd, organizationLd, websiteLd } from "@/components/JsonLd";
 import "./globals.css";
 
 // Elegant serif display face to match the Clue & Charm wordmark
@@ -27,16 +28,31 @@ export const metadata: Metadata = {
   keywords: [
     "mystery box",
     "mystery jewellery box India",
+    "jewellery mystery box",
     "wedding jewellery box",
     "surprise jewellery box",
+    "gift box India",
     "Clue & Charm",
   ],
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Clue & Charm — follow the clue, find the charm.",
     description:
       "India's feel-good mystery jewellery boxes. A surprise made to feel like you.",
+    url: "/",
+    siteName: "Clue & Charm",
     type: "website",
     locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Clue & Charm — follow the clue, find the charm.",
+    description: "India's feel-good mystery jewellery boxes. A surprise made to feel like you.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
 };
 
@@ -46,7 +62,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${bricolage.variable} ${dmSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <JsonLd data={[organizationLd(), websiteLd()]} />
+        {children}
+      </body>
     </html>
   );
 }

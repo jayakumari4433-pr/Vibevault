@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { readCatalog } from "@/lib/catalog";
+import { VIBE_BOXES } from "@/components/VibeBoxes";
 
 const BASE = "https://clueandcharm.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/products", "/reviews", "/contact", "/about", "/policies", "/login"].map((p) => ({
+  const staticRoutes = ["", "/products", "/reviews", "/contact", "/about", "/policies"].map((p) => ({
     url: `${BASE}${p}`,
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.7,
@@ -30,5 +31,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     /* ignore */
   }
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes];
+  const vibeRoutes: MetadataRoute.Sitemap = VIBE_BOXES.map((v) => ({
+    url: `${BASE}/vibe/${v.slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...vibeRoutes];
 }

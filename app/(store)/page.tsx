@@ -2,7 +2,6 @@ import Link from "next/link";
 import { trustPoints } from "@/lib/content";
 import { MYSTERY_BOX } from "@/lib/box";
 import { readCatalog } from "@/lib/catalog";
-import { getSettings } from "@/lib/settings";
 import { inr } from "@/lib/format";
 import { BuyBox } from "@/components/BuyBox";
 import { CatalogGrid } from "@/components/CatalogGrid";
@@ -10,7 +9,18 @@ import { UserReviewCard } from "@/components/UserReviewCard";
 import { listApprovedReviews } from "@/lib/reviews-store";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { Reveal } from "@/components/motion/Reveal";
+import { LuckyGift } from "@/components/LuckyGift";
+import { HeroMascot } from "@/components/HeroMascot";
+import { HeroImage } from "@/components/HeroImage";
+import { VibeBoxes } from "@/components/VibeBoxes";
 import { Icon } from "@/components/icons";
+
+const CATEGORY_TILES = [
+  { name: "Mystery Boxes", sub: "Shop surprise boxes", href: "/category/mystery", img: "/images/jewellery.jpg" },
+  { name: "Necklaces", sub: "Explore collection", href: "/products", img: "/images/pendant.jpg" },
+  { name: "Rings", sub: "Find your style", href: "/products", img: "/images/ring.jpg" },
+  { name: "Earrings", sub: "View collection", href: "/products", img: "/images/jewellery-extra.jpg" },
+];
 
 export const dynamic = "force-dynamic";
 
@@ -24,14 +34,6 @@ const GALLERY = [
 
 export default async function HomePage() {
   const catalog = readCatalog();
-  const settings = await getSettings();
-
-  const categories = catalog.categories.map((c) => ({
-    ...c,
-    image: catalog.products.find((p) => p.categoryId === c.id && p.image)?.image ?? "/images/jewellery.jpg",
-    count: catalog.products.filter((p) => p.categoryId === c.id && p.active).length,
-  }));
-
   const bestSellers = catalog.products.filter((p) => p.active).slice(0, 6);
   const userReviews = listApprovedReviews().slice(0, 6);
 
@@ -44,19 +46,20 @@ export default async function HomePage() {
           <div className="absolute right-[-6rem] bottom-[-6rem] h-80 w-80 rounded-full bg-gold/10 blur-[110px]" />
         </div>
 
-        <div className="vv-container grid items-center gap-10 py-12 md:grid-cols-2 md:py-20">
+        <div className="vv-container grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
           <div className="animate-in">
             <span className="chip chip-accent">
-              <Icon.sparkle width={14} height={14} /> India&apos;s feel-good mystery jewellery
+              <Icon.sparkle width={14} height={14} /> A new kind of jewellery experience
             </span>
-            <h1 className="mt-5 text-5xl font-bold leading-[1.02] text-ink sm:text-6xl">
+            <h1 className="mt-5 text-5xl font-bold leading-[1.03] text-ink sm:text-6xl">
               Follow the clue.
-              <span className="block text-gradient">Find the charm.</span>
+              <span className="block">
+                Find the <span className="italic text-gradient">charm.</span>
+              </span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-stone">
-              A hand-packed surprise, matched to your note. Pick your price —
-              from <span className="font-semibold text-ink">{inr(MYSTERY_BOX.minPrice)}</span>{" "}
-              to {inr(MYSTERY_BOX.maxPrice)} — and open something made to feel like you.
+              A hand-packed surprise, tailored to your taste. Pick your box — from{" "}
+              <span className="font-semibold text-ink">{inr(149)}</span> — and discover something magical inside.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/products" className="btn btn-accent h-12 px-7 text-base">
@@ -68,31 +71,20 @@ export default async function HomePage() {
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-stone">
               <span className="inline-flex items-center gap-1.5">
-                <Icon.star width={16} height={16} className="text-gold" /> 4.9/5 loved
+                <Icon.star width={16} height={16} className="text-gold" /> 4.9/5 Rated
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Icon.lock width={15} height={15} className="text-clay" /> Secure checkout
+                <Icon.heart width={15} height={15} className="text-clay" /> 50K+ Happy Unboxers
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Icon.truck width={16} height={16} className="text-clay" /> Free over {inr(settings.freeShippingAbove)}
+                <Icon.sparkle width={15} height={15} className="text-clay" /> New Drops Weekly
               </span>
             </div>
           </div>
 
-          {/* hero logo panel */}
-          <div className="relative mx-auto w-full max-w-md animate-in">
-            <div className="card overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-hero.png" alt="Clue & Charm" className="aspect-[3/2] w-full object-cover" />
-            </div>
-            <div className="absolute -bottom-4 -left-4 card flex items-center gap-2 px-4 py-3 text-sm animate-float">
-              <Icon.heart width={18} height={18} className="text-clay" />
-              <span className="font-semibold text-ink">hand-packed in India</span>
-            </div>
-            <div className="absolute -right-3 -top-3 card flex items-center gap-2 px-4 py-2.5 text-sm animate-float" style={{ animationDelay: "-2s" }}>
-              <span className="text-gold">★</span>
-              <span className="font-semibold text-ink">2,000+ unboxed</span>
-            </div>
+          {/* hero image (theme-matched, whole image shown) */}
+          <div className="animate-in">
+            <HeroImage />
           </div>
         </div>
       </section>
@@ -120,19 +112,19 @@ export default async function HomePage() {
       {/* ---------------- SHOP BY CATEGORY ---------------- */}
       <section className="vv-container py-16">
         <SectionHead eyebrow="shop by category" title="Find your kind of surprise" center />
-        <Reveal stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((c) => (
+        <Reveal stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {CATEGORY_TILES.map((c) => (
             <Link
-              key={c.id}
-              href={`/category/${c.slug}`}
-              className="group relative aspect-[4/3] overflow-hidden rounded-[var(--radius-soft)] border border-line"
+              key={c.name}
+              href={c.href}
+              className="lift group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-soft)] border border-line"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.image} alt={c.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
+              <img src={c.img} alt={c.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/15 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="font-display text-xl font-bold text-cream">{c.name}</h3>
-                <p className="mt-0.5 text-sm text-cream/85">{c.count} to explore →</p>
+                <h3 className="font-display text-xl font-bold text-white drop-shadow">{c.name}</h3>
+                <p className="mt-0.5 text-sm font-medium text-white/90">{c.sub} →</p>
               </div>
             </Link>
           ))}
@@ -167,6 +159,9 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ---------------- SHOP BY VIBE ---------------- */}
+      <VibeBoxes />
+
       {/* ---------------- BEST SELLERS ---------------- */}
       <section className="vv-container py-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -180,18 +175,8 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      {/* ---------------- OFFERS STRIP ---------------- */}
-      <section className="vv-container pb-16">
-        <div className="card tint p-8 text-center md:p-10">
-          <h2 className="text-2xl font-bold text-ink sm:text-3xl">First order? Enjoy 10% off 🎁</h2>
-          <p className="mx-auto mt-2 max-w-md text-stone">
-            Use code{" "}
-            <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-mono font-bold text-clay-deep">FIRST10</span>{" "}
-            at checkout.
-          </p>
-          <Link href="/products" className="btn btn-accent mt-5 h-11 px-7">Shop the drop</Link>
-        </div>
-      </section>
+      {/* ---------------- LUCKY GIFT DRAW ---------------- */}
+      <LuckyGift />
 
       {/* ---------------- REVIEWS (real only) ---------------- */}
       {userReviews.length > 0 && (
@@ -236,16 +221,25 @@ export default async function HomePage() {
       </section>
 
       {/* ---------------- NEWSLETTER ---------------- */}
-      <section className="vv-container py-16">
-        <div className="card tint p-10 text-center md:p-14">
-          <h2 className="mx-auto max-w-xl text-3xl font-bold text-ink md:text-4xl">
-            Join the club — <span className="text-gradient">10% off</span> your first surprise
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-stone">
-            New drops, little offers, and first dibs on festival boxes. No spam, ever.
-          </p>
-          <div className="mt-6">
-            <NewsletterSignup />
+      <section className="relative overflow-hidden" style={{ background: "var(--nav-bg)" }}>
+        <div className="pointer-events-none absolute inset-0 opacity-50">
+          <div className="absolute left-[10%] top-[-3rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 40%, transparent)" }} />
+          <div className="absolute right-[22%] bottom-[-3rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-clay) 70%, transparent)" }} />
+        </div>
+        <div className="vv-container relative grid items-center gap-8 py-14 md:grid-cols-[1.35fr_1fr] md:py-14">
+          <div className="text-center md:text-left">
+            <h2 className="text-3xl font-bold md:text-4xl" style={{ color: "#fff" }}>
+              Join the club — <span style={{ color: "var(--color-gold)" }}>10% off</span> your first surprise
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-white/70 md:mx-0">
+              New drops, little offers, and first dibs on festival boxes. No spam, ever.
+            </p>
+            <div className="mt-6">
+              <NewsletterSignup />
+            </div>
+          </div>
+          <div className="hidden justify-center md:flex">
+            <HeroMascot />
           </div>
         </div>
       </section>

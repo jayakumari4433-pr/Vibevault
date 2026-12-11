@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     const customer = body?.customer ?? {};
     const amount = Number(body?.total) || items.reduce((s, i) => s + i.price * i.qty, 0);
     const shipping = Number(body?.shipping) || 0;
+    const gifts = Number(body?.gifts) || 0;
 
     if (items.length === 0) {
       return NextResponse.json({ ok: false, error: "empty_cart" }, { status: 400 });
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
         payment,
         amount,
         shipping,
+        gifts,
         customer: {
           name: customer.name ?? "",
           phone: customer.phone ?? "",

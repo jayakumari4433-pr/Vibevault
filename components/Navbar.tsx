@@ -48,13 +48,16 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* search — live dropdown on desktop, icon link on mobile */}
           <SearchBox />
           <Link href="/search" className="rounded-full border border-line bg-paper p-2.5 text-ink hover:bg-cream lg:hidden" aria-label="Search">
             <Icon.search />
           </Link>
-          <ThemeSwitcher />
+          {/* theme dots — hidden on small screens (moved into the mobile menu) */}
+          <div className="hidden sm:block">
+            <ThemeSwitcher />
+          </div>
           <Link
             href={user ? "/account" : "/login"}
             className="hidden rounded-full border border-line bg-paper px-3 py-2 text-sm font-medium text-ink hover:bg-cream sm:inline-flex"
@@ -105,6 +108,10 @@ export function Navbar() {
             >
               {user ? "My account" : "Log in / Sign up"}
             </Link>
+            <div className="mt-3 flex items-center justify-between border-t border-line px-3 pt-3">
+              <span className="text-sm font-medium text-stone">Theme</span>
+              <ThemeSwitcher />
+            </div>
           </div>
         </div>
       )}

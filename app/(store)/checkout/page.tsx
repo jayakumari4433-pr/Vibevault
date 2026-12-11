@@ -56,7 +56,7 @@ function loadRazorpay(): Promise<boolean> {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, count, clear, ready, coupon, discount } = useCart();
+  const { items, subtotal, count, clear, ready, coupon, discount, luckyGifts } = useCart();
   const { user, ready: authReady } = useAuth();
 
   const [payment, setPayment] = useState<PaymentMode>("prepaid");
@@ -111,7 +111,7 @@ export default function CheckoutPage() {
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, payment: "cod", customer: { ...user, ...addr }, total, shipping, coupon: coupon?.code }),
+      body: JSON.stringify({ items, payment: "cod", customer: { ...user, ...addr }, total, shipping, coupon: coupon?.code, gifts: luckyGifts }),
     });
     const data = await res.json();
     clear();
@@ -133,7 +133,7 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, payment: "prepaid", customer, total, shipping, coupon: coupon?.code }),
+        body: JSON.stringify({ items, payment: "prepaid", customer, total, shipping, coupon: coupon?.code, gifts: luckyGifts }),
       });
       const data = await res.json();
       clear();
@@ -164,7 +164,7 @@ export default function CheckoutPage() {
         const vr = await fetch("/api/razorpay/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...resp, items, customer, total, shipping, coupon: coupon?.code }),
+          body: JSON.stringify({ ...resp, items, customer, total, shipping, coupon: coupon?.code, gifts: luckyGifts }),
         });
         const vd = await vr.json();
         if (vd.ok) {
@@ -300,6 +300,9 @@ export default function CheckoutPage() {
               <div className="flex justify-between text-stone"><dt>Shipping</dt><dd>{shipping === 0 ? "Free" : inr(shipping)}</dd></div>
               {discount > 0 && (
                 <div className="flex justify-between text-sage-deep"><dt>Discount ({coupon?.code})</dt><dd>−{inr(discount)}</dd></div>
+              )}
+              {luckyGifts > 0 && (
+                <div className="flex justify-between text-ink"><dt>🎁 Surprise gifts ({luckyGifts})</dt><dd className="font-semibold text-clay">Free</dd></div>
               )}
               <div className="flex justify-between border-t border-line pt-2.5">
                 <dt className="font-bold text-ink">Total</dt>

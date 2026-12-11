@@ -14,7 +14,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const cat = getCategoryBySlug(slug);
-  return { title: cat ? cat.name : "Category" };
+  if (!cat) return { title: "Category" };
+  const desc = cat.blurb?.trim() || `Shop ${cat.name} from Clue & Charm — India's feel-good mystery jewellery boxes.`;
+  return {
+    title: cat.name,
+    description: desc,
+    alternates: { canonical: `/category/${cat.slug}` },
+    openGraph: { title: `${cat.name} · Clue & Charm`, description: desc, url: `/category/${cat.slug}`, type: "website" },
+  };
 }
 
 export default async function CategoryPage({

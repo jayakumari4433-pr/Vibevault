@@ -3,18 +3,20 @@ import { Logo } from "./Logo";
 import { Icon } from "./icons";
 import { FooterAccountLink } from "./FooterAccountLink";
 import { getSettings } from "@/lib/settings";
+import { MYSTERY_BOX } from "@/lib/box";
+import { inr } from "@/lib/format";
 
 export async function Footer() {
   const { whatsapp } = await getSettings();
   const waHref = `https://wa.me/${whatsapp}`;
   return (
-    <footer className="mt-24 border-t border-line surface-cream">
+    <footer className="border-t border-line surface-cream">
       <div className="vv-container grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-stone">
             Follow the clue, find the charm. India&apos;s feel-good mystery
-            jewellery boxes — or name your own price, up to ₹1,00,000.
+            jewellery boxes — or name your own price, up to {inr(MYSTERY_BOX.maxPrice)}.
           </p>
           <div className="mt-5 flex gap-3">
             <a

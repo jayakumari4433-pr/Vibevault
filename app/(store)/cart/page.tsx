@@ -11,7 +11,7 @@ import { useShipping } from "@/lib/useShipping";
 import { CouponField } from "@/components/CouponField";
 
 export default function CartPage() {
-  const { items, subtotal, setQty, remove, count, ready, coupon, discount } = useCart();
+  const { items, subtotal, setQty, remove, count, ready, coupon, discount, luckyGifts } = useCart();
   const { freeShippingAbove, flatRate } = useShipping();
 
   if (!ready) {
@@ -117,6 +117,15 @@ export default function CartPage() {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="card p-6">
             <h2 className="text-lg font-bold text-ink">Summary</h2>
+            {luckyGifts > 0 && (
+              <div className="mt-4 flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-gold)_45%,transparent)] bg-[var(--accent-soft)] px-3 py-2.5 text-sm">
+                <span className="text-lg">🎁</span>
+                <span className="text-ink">
+                  <span className="font-bold">{luckyGifts} surprise gift{luckyGifts === 1 ? "" : "s"}</span> unlocked —{" "}
+                  <span className="font-semibold text-clay">free with this order</span>
+                </span>
+              </div>
+            )}
             <div className="mt-4">
               <CouponField />
             </div>
