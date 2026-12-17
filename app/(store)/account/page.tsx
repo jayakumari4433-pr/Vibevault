@@ -7,7 +7,7 @@ import { inr } from "@/lib/format";
 import { Icon, type IconName } from "@/components/icons";
 
 type Status = "new" | "packed" | "shipped" | "delivered";
-interface OrderItem { name: string; price: number; qty: number }
+interface OrderItem { name: string; price: number; qty: number; href?: string | null; image?: string | null }
 interface MyOrder {
   id: string;
   status: Status;
@@ -253,15 +253,39 @@ function OrderCard({ o }: { o: MyOrder }) {
         })}
       </div>
 
-      {/* items */}
-      <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+      {/* items — each links back to its product so you can reorder or review */}
+      <ul className="mt-5 space-y-1 border-t border-line pt-4 text-sm">
         {o.items.map((it, i) => (
-          <li key={i} className="flex justify-between">
-            <span className="text-stone">{it.name} {it.qty > 1 && `× ${it.qty}`}</span>
-            <span className="font-medium text-ink">{inr(it.price * it.qty)}</span>
+          <li key={i} className="flex items-center justify-between gap-3 rounded-lg px-1 py-1.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-cream text-clay">
+                {it.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={it.image} alt={it.name} className="h-full w-full object-cover" />
+                ) : (
+                  <Icon.box width={18} height={18} />
+                )}
+              </span>
+              <div className="min-w-0">
+                {it.href ? (
+                  <Link href={it.href} className="block truncate font-medium text-ink hover:text-clay hover:underline">
+                    {it.name} {it.qty > 1 && `× ${it.qty}`}
+                  </Link>
+                ) : (
+                  <span className="block truncate font-medium text-ink">{it.name} {it.qty > 1 && `× ${it.qty}`}</span>
+                )}
+                {it.href && (
+                  <Link href={it.href} className="inline-flex items-center gap-1 text-xs font-semibold text-clay hover:underline">
+                    <Icon.star width={12} height={12} />
+                    {o.status === "delivered" ? "Write a review" : "View product"}
+                  </Link>
+                )}
+              </div>
+            </div>
+            <span className="shrink-0 font-medium text-ink">{inr(it.price * it.qty)}</span>
           </li>
         ))}
-        <li className="flex justify-between border-t border-line pt-2 font-bold text-ink">
+        <li className="flex justify-between border-t border-line pt-3 font-bold text-ink">
           <span>Total {o.payment === "cod" ? "(COD)" : "(Paid)"}</span>
           <span>{inr(o.amount)}</span>
         </li>

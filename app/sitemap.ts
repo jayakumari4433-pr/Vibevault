@@ -4,7 +4,7 @@ import { VIBE_BOXES } from "@/components/VibeBoxes";
 
 const BASE = "https://clueandcharm.in";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = ["", "/products", "/reviews", "/contact", "/about", "/policies"].map((p) => ({
     url: `${BASE}${p}`,
     changeFrequency: "weekly" as const,
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   let categoryRoutes: MetadataRoute.Sitemap = [];
   let productRoutes: MetadataRoute.Sitemap = [];
   try {
-    const catalog = readCatalog();
+    const catalog = await readCatalog();
     categoryRoutes = catalog.categories.map((c) => ({
       url: `${BASE}/category/${c.slug}`,
       changeFrequency: "weekly" as const,

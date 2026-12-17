@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { VIBE_BOXES, getVibe } from "@/components/VibeBoxes";
 import { VibeBuy } from "@/components/VibeBuy";
+import { WishlistButton } from "@/components/WishlistButton";
 import { VibeSparkle } from "@/components/VibeSparkle";
 import { VibeGallery } from "@/components/VibeGallery";
 import { listApprovedReviews } from "@/lib/reviews-store";
@@ -52,7 +53,7 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
   const gallery = [v.img].filter(Boolean) as string[];
   const RATING = 4.9;
   const REVIEW_COUNT = 728;
-  const real = listApprovedReviews().slice(0, 3);
+  const real = (await listApprovedReviews()).slice(0, 3);
   const sampleReviews = [
     { id: "s1", name: "Ritika S.", rating: 5, text: "The packaging is so beautiful and the jewellery is even better! Totally worth it.", photo: gallery[2] ?? v.img },
     { id: "s2", name: "Ananya P.", rating: 5, text: "Loved the surprise! Everything fits the theme perfectly.", photo: gallery[0] ?? v.img },
@@ -128,8 +129,19 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
             </ul>
 
             <div className="mt-7 flex items-center gap-3">
-              <VibeBuy slug={v.slug} name={`${v.name} Mystery Box`} price={v.price} label="Add to Cart" variant="deep" color={v.deep} />
-              <span className="grid h-12 w-12 place-items-center rounded-full border border-line text-stone" aria-hidden><Icon.heart width={20} height={20} /></span>
+              <VibeBuy slug={v.slug} name={`${v.name} Mystery Box`} price={v.price} label="Add to Cart" variant="deep" color={v.deep} image={v.img ?? v.giftbox} />
+              <WishlistButton
+                item={{
+                  id: `vibe-${v.slug}-${v.price}`,
+                  productId: `vibe-${v.slug}-${v.price}`,
+                  name: `${v.name} Mystery Box`,
+                  price: v.price,
+                  href: `/vibe/${v.slug}`,
+                  image: v.img ?? v.giftbox,
+                  type: "jewellery",
+                  category: `${v.name} Mystery Box`,
+                }}
+              />
             </div>
           </div>
 

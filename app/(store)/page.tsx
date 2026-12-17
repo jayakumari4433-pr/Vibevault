@@ -33,9 +33,9 @@ const GALLERY = [
 ];
 
 export default async function HomePage() {
-  const catalog = readCatalog();
+  const catalog = await readCatalog();
   const bestSellers = catalog.products.filter((p) => p.active).slice(0, 6);
-  const userReviews = listApprovedReviews().slice(0, 6);
+  const userReviews = (await listApprovedReviews()).slice(0, 6);
 
   return (
     <>

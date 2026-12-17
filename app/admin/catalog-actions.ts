@@ -25,27 +25,27 @@ function refresh() {
 
 export async function addCategoryAction(name: string, blurb: string) {
   await guard();
-  if (name.trim()) addCategory(name, blurb);
+  if (name.trim()) await addCategory(name, blurb);
   refresh();
 }
 export async function renameCategoryAction(id: string, name: string, blurb: string) {
   await guard();
-  renameCategory(id, name, blurb);
+  await renameCategory(id, name, blurb);
   refresh();
 }
 export async function deleteCategoryAction(id: string) {
   await guard();
-  deleteCategory(id);
+  await deleteCategory(id);
   refresh();
 }
 export async function addSubcategoryAction(categoryId: string, name: string) {
   await guard();
-  if (name.trim()) addSubcategory(categoryId, name);
+  if (name.trim()) await addSubcategory(categoryId, name);
   refresh();
 }
 export async function deleteSubcategoryAction(categoryId: string, subId: string) {
   await guard();
-  deleteSubcategory(categoryId, subId);
+  await deleteSubcategory(categoryId, subId);
   refresh();
 }
 export async function addProductAction(input: {
@@ -58,7 +58,7 @@ export async function addProductAction(input: {
 }) {
   await guard();
   if (input.name.trim() && input.categoryId) {
-    addProduct({
+    await addProduct({
       name: input.name.trim(),
       price: Math.max(0, Math.round(input.price) || 0),
       categoryId: input.categoryId,
@@ -71,11 +71,11 @@ export async function addProductAction(input: {
 }
 export async function updateProductAction(id: string, patch: Partial<CatalogProduct>) {
   await guard();
-  updateProduct(id, patch);
+  await updateProduct(id, patch);
   refresh();
 }
 export async function deleteProductAction(id: string) {
   await guard();
-  deleteProduct(id);
+  await deleteProduct(id);
   refresh();
 }

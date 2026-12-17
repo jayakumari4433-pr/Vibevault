@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     const cart: CartItem[] = Array.isArray(items) ? items : [];
     const amount = Number(total) || cart.reduce((s, i) => s + i.price * i.qty, 0);
     if (body?.coupon) {
-      try { incrementUse(String(body.coupon)); } catch { /* ignore */ }
+      try { await incrementUse(String(body.coupon)); } catch { /* ignore */ }
     }
 
     // Payment verified. Persist the order (if DB configured).

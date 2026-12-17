@@ -11,6 +11,7 @@ export function VibeBuy({
   label,
   variant = "gold",
   color,
+  image,
 }: {
   slug: string;
   name: string;
@@ -18,11 +19,12 @@ export function VibeBuy({
   label?: string;
   variant?: "gold" | "deep";
   color?: string;
+  image?: string;
 }) {
   const { add, openCart } = useCart();
 
   function buy() {
-    add({ productId: `vibe-${slug}-${price}`, type: "jewellery", name, price, qty: 1, category: name });
+    add({ productId: `vibe-${slug}-${price}`, type: "jewellery", name, price, qty: 1, category: name, image });
     openCart();
   }
 

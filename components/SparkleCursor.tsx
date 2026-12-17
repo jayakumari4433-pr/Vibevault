@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 type Kind = "spark" | "bubble" | "ember" | "star" | "heart";
 type Palette = { kind: Kind; colors: string[] };
 
-const DEFAULT: Palette = { kind: "spark", colors: ["#e3b24a", "#d9a441", "#f0cf78"] };
+// Default for every NON-theme page: subtle gold/white stars.
+const DEFAULT: Palette = { kind: "star", colors: ["#e3b24a", "#f0cf78", "#ffffff"] };
 
 /** Per-theme particle look — set via data-vibe on <html> by each theme page. */
 const SPARKLE_THEMES: Record<string, Palette> = {
@@ -34,8 +35,12 @@ export function SparkleCursor() {
     if (!layer) return;
     const host = layer;
 
+    // `themed` = we're on a /vibe theme page (data-vibe is set). Theme pages keep
+    // their original lively sparkle; non-theme pages get the calmer star look.
     let palette: Palette = SPARKLE_THEMES[document.documentElement.dataset.vibe ?? ""] ?? DEFAULT;
+    let themed = !!document.documentElement.dataset.vibe;
     const readVibe = () => {
+      themed = !!document.documentElement.dataset.vibe;
       palette = SPARKLE_THEMES[document.documentElement.dataset.vibe ?? ""] ?? DEFAULT;
     };
     const obs = new MutationObserver(readVibe);
@@ -48,7 +53,7 @@ export function SparkleCursor() {
     let lastY = window.innerHeight / 2;
 
     function spawn(x: number, y: number, spread: number) {
-      if (count > 200) return;
+      if (count > (themed ? 200 : 60)) return;
       const { kind, colors } = palette;
       const color = colors[Math.floor(Math.random() * colors.length)];
       const el = document.createElement("span");
@@ -66,7 +71,7 @@ export function SparkleCursor() {
           `box-shadow:0 0 6px ${color}66;`;
       } else if (kind === "star") {
         size = 7 + Math.random() * 10;
-        el.style.cssText = base + `width:${size}px;height:${size}px;background:${color};clip-path:${STAR_CLIP};box-shadow:0 0 8px ${color};`;
+        el.style.cssText = base + `width:${size}px;height:${size}px;background:${color};clip-path:${STAR_CLIP};box-shadow:0 0 ${themed ? 8 : 5}px ${color}${themed ? "" : "99"};`;
       } else if (kind === "heart") {
         size = 9 + Math.random() * 10;
         el.textContent = "♥";
@@ -77,7 +82,7 @@ export function SparkleCursor() {
         el.style.cssText =
           base +
           `width:${size}px;height:${size}px;border-radius:50%;` +
-          `background:radial-gradient(circle, ${color}, ${color}00 70%);box-shadow:0 0 ${size + 2}px ${color};`;
+          `background:radial-gradient(circle, ${color}, ${color}00 70%);box-shadow:0 0 ${themed ? size + 2 : size}px ${color}${themed ? "" : "aa"};`;
       }
 
       host.appendChild(el);
@@ -92,7 +97,7 @@ export function SparkleCursor() {
         duration = 2600 + Math.random() * 1200;
         frames = [
           { transform: "translate(-50%,-50%) translate(0,0) scale(.3)", opacity: 0 },
-          { opacity: 0.95, offset: 0.2 },
+          { opacity: themed ? 0.95 : 0.5, offset: 0.2 },
           { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1)`, opacity: 0 },
         ];
       } else {
@@ -102,7 +107,7 @@ export function SparkleCursor() {
         duration = 1700 + Math.random() * 900;
         frames = [
           { transform: "translate(-50%,-50%) translate(0,0) scale(.2) rotate(0deg)", opacity: 0 },
-          { transform: `translate(-50%,-50%) translate(${dx * 0.4}px,${dy * 0.4}px) scale(1) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.3 },
+          { transform: `translate(-50%,-50%) translate(${dx * 0.4}px,${dy * 0.4}px) scale(1) rotate(${rot / 2}deg)`, opacity: themed ? 1 : 0.5, offset: 0.3 },
           { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.3) rotate(${rot}deg)`, opacity: 0 },
         ];
       }
@@ -118,18 +123,19 @@ export function SparkleCursor() {
       lastX = e.clientX;
       lastY = e.clientY;
       const now = performance.now();
-      if (now - lastMove < 40) return;
+      if (now - lastMove < (themed ? 40 : 110)) return;
       lastMove = now;
-      spawn(e.clientX, e.clientY, 16);
+      spawn(e.clientX, e.clientY, themed ? 16 : 12);
     }
     function onDown(e: PointerEvent) {
-      for (let i = 0; i < 14; i++) spawn(e.clientX, e.clientY, 80);
+      const n = themed ? 14 : 6;
+      for (let i = 0; i < n; i++) spawn(e.clientX, e.clientY, themed ? 80 : 44);
     }
     function onScroll() {
       const now = performance.now();
-      if (now - lastScroll < 80) return;
+      if (now - lastScroll < (themed ? 80 : 180)) return;
       lastScroll = now;
-      spawn(lastX + (Math.random() - 0.5) * 60, lastY + (Math.random() - 0.5) * 60, 24);
+      spawn(lastX + (Math.random() - 0.5) * 60, lastY + (Math.random() - 0.5) * 60, themed ? 24 : 18);
     }
 
     window.addEventListener("pointermove", onMove, { passive: true });

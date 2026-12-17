@@ -76,7 +76,7 @@ export function CartDrawer() {
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-line">
                       <ProductMedia
                         type={item.type}
-                        image={getProduct(item.productId)?.image}
+                        image={item.image ?? getProduct(item.productId)?.image}
                         alt={item.name}
                         className="h-full w-full"
                       />

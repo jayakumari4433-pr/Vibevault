@@ -19,6 +19,7 @@ export interface CatalogProduct {
   subcategoryId?: string;
   image?: string;
   blurb?: string;
+  description?: string;
   active: boolean;
 }
 

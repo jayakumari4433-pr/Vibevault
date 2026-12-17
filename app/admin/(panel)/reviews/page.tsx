@@ -4,8 +4,8 @@ import { ReviewsManager } from "@/components/admin/ReviewsManager";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminReviewsPage() {
-  const reviews = listReviews();
+export default async function AdminReviewsPage() {
+  const reviews = await listReviews();
   const pending = reviews.filter((r) => r.status === "pending").length;
   return (
     <div>

@@ -75,6 +75,7 @@ export interface CartItem {
   name: string;
   price: number;
   qty: number;
+  image?: string; // the product's own photo, captured when added
   vibe?: VibeSlug;
   colour?: string;
   note?: string;

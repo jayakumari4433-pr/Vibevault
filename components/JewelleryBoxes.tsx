@@ -12,8 +12,8 @@ export function JewelleryBoxes() {
   const router = useRouter();
   const [addedId, setAddedId] = useState<string | null>(null);
 
-  function addToCart(id: string, name: string, price: number, goToCart: boolean) {
-    add({ productId: id, type: "jewellery", name, price, qty: 1 });
+  function addToCart(id: string, name: string, price: number, goToCart: boolean, image?: string) {
+    add({ productId: id, type: "jewellery", name, price, qty: 1, image });
     if (goToCart) {
       router.push("/cart");
       return;
@@ -42,10 +42,10 @@ export function JewelleryBoxes() {
             <h3 className="text-lg font-bold text-ink">{b.name}</h3>
             <p className="mt-1 flex-1 text-sm text-stone">{b.blurb}</p>
             <div className="mt-4 flex gap-2">
-              <button onClick={() => addToCart(b.id, b.name, b.price, true)} className="btn btn-accent h-10 flex-1 text-sm">
+              <button onClick={() => addToCart(b.id, b.name, b.price, true, b.image)} className="btn btn-accent h-10 flex-1 text-sm">
                 Buy · {inr(b.price)}
               </button>
-              <button onClick={() => addToCart(b.id, b.name, b.price, false)} className="btn btn-ghost h-10 px-3 text-sm" aria-label="Add to cart">
+              <button onClick={() => addToCart(b.id, b.name, b.price, false, b.image)} className="btn btn-ghost h-10 px-3 text-sm" aria-label="Add to cart">
                 {addedId === b.id ? <Icon.check width={16} height={16} /> : <Icon.cart width={16} height={16} />}
               </button>
             </div>

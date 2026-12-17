@@ -1,9 +1,11 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { supabaseAdmin, supabaseConfigured } from "./supabase/admin";
 import type { Coupon } from "./coupons-types";
 
 const FILE = path.join(process.cwd(), "data", "coupons.json");
+const SETTINGS_KEY = "coupons";
 
 const SEED: Coupon[] = [
   { code: "FIRST10", description: "10% off your first order", type: "percent", value: 10, minOrder: 0, active: true, uses: 0 },
@@ -11,57 +13,83 @@ const SEED: Coupon[] = [
   { code: "DIWALI25", description: "25% off festival sale", type: "percent", value: 25, minOrder: 0, active: false, uses: 0 },
 ];
 
-function ensure(): void {
+/* Coupons live as a JSON array in the Supabase `settings` table (key =
+ * "coupons") so admin edits persist on serverless; falls back to a local
+ * file for offline dev. */
+
+async function readStore(): Promise<Coupon[] | null> {
+  if (supabaseConfigured()) {
+    try {
+      const { data } = await supabaseAdmin()
+        .from("settings")
+        .select("value")
+        .eq("key", SETTINGS_KEY)
+        .maybeSingle();
+      return (data?.value as Coupon[]) ?? null;
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return JSON.parse(fs.readFileSync(FILE, "utf8")) as Coupon[];
+  } catch {
+    return null;
+  }
+}
+
+async function writeStore(c: Coupon[]): Promise<void> {
+  if (supabaseConfigured()) {
+    const { error } = await supabaseAdmin()
+      .from("settings")
+      .upsert({ key: SETTINGS_KEY, value: c }, { onConflict: "key" });
+    if (error) throw error;
+    return;
+  }
   try {
     const dir = path.dirname(FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    if (!fs.existsSync(FILE)) fs.writeFileSync(FILE, JSON.stringify(SEED, null, 2));
+    fs.writeFileSync(FILE, JSON.stringify(c, null, 2));
   } catch {
     /* read-only fs */
   }
 }
 
-export function listCoupons(): Coupon[] {
-  ensure();
-  try {
-    return JSON.parse(fs.readFileSync(FILE, "utf8")) as Coupon[];
-  } catch {
-    return SEED;
-  }
-}
-
-function write(c: Coupon[]): void {
-  fs.writeFileSync(FILE, JSON.stringify(c, null, 2));
+export async function listCoupons(): Promise<Coupon[]> {
+  const stored = await readStore();
+  if (stored) return stored;
+  await writeStore(SEED).catch(() => {});
+  return SEED;
 }
 
 function norm(code: string): string {
   return code.trim().toUpperCase().replace(/\s+/g, "");
 }
 
-export function addCoupon(input: Omit<Coupon, "uses">): void {
-  const c = listCoupons();
+export async function addCoupon(input: Omit<Coupon, "uses">): Promise<void> {
+  const c = await listCoupons();
   const code = norm(input.code);
   if (!code || c.some((x) => x.code === code)) return;
   c.push({ ...input, code, uses: 0 });
-  write(c);
+  await writeStore(c);
 }
-export function updateCoupon(code: string, patch: Partial<Coupon>): void {
-  const c = listCoupons();
+export async function updateCoupon(code: string, patch: Partial<Coupon>): Promise<void> {
+  const c = await listCoupons();
   const x = c.find((v) => v.code === norm(code));
   if (x) {
     Object.assign(x, patch);
-    write(c);
+    await writeStore(c);
   }
 }
-export function deleteCoupon(code: string): void {
-  write(listCoupons().filter((v) => v.code !== norm(code)));
+export async function deleteCoupon(code: string): Promise<void> {
+  const c = await listCoupons();
+  await writeStore(c.filter((v) => v.code !== norm(code)));
 }
-export function incrementUse(code: string): void {
-  const c = listCoupons();
+export async function incrementUse(code: string): Promise<void> {
+  const c = await listCoupons();
   const x = c.find((v) => v.code === norm(code));
   if (x) {
     x.uses += 1;
-    write(c);
+    await writeStore(c);
   }
 }
 
@@ -77,8 +105,9 @@ export interface CouponResult {
   minOrder?: number;
 }
 
-export function validateCoupon(code: string, subtotal: number): CouponResult {
-  const c = listCoupons().find((v) => v.code === norm(code));
+export async function validateCoupon(code: string, subtotal: number): Promise<CouponResult> {
+  const list = await listCoupons();
+  const c = list.find((v) => v.code === norm(code));
   if (!c) return { ok: false, message: "That code isn't valid." };
   if (!c.active) return { ok: false, message: "This code is no longer active." };
   if (subtotal < c.minOrder) {

@@ -13,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const cat = getCategoryBySlug(slug);
+  const cat = await getCategoryBySlug(slug);
   if (!cat) return { title: "Category" };
   const desc = cat.blurb?.trim() || `Shop ${cat.name} from Clue & Charm — India's feel-good mystery jewellery boxes.`;
   return {
@@ -30,10 +30,10 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const cat = getCategoryBySlug(slug);
+  const cat = await getCategoryBySlug(slug);
   if (!cat) notFound();
 
-  const all = readCatalog().products.filter((p) => p.categoryId === cat.id && p.active);
+  const all = (await readCatalog()).products.filter((p) => p.categoryId === cat.id && p.active);
   const uncategorised = all.filter((p) => !p.subcategoryId || !cat.subcategories.some((s) => s.id === p.subcategoryId));
 
   return (

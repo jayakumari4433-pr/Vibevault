@@ -4,8 +4,8 @@ import { CatalogManager } from "@/components/admin/CatalogManager";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminCatalogPage() {
-  const catalog = readCatalog();
+export default async function AdminCatalogPage() {
+  const catalog = await readCatalog();
   return (
     <div>
       <PageHeader

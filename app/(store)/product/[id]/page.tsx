@@ -5,7 +5,7 @@ import { readCatalog } from "@/lib/catalog";
 import { reviewsForProduct, averageRating } from "@/lib/reviews-store";
 import { inr } from "@/lib/format";
 import { ProductBuy } from "@/components/ProductBuy";
-import { ReviewForm } from "@/components/ReviewForm";
+import { ReviewGate } from "@/components/ReviewGate";
 import { UserReviewCard } from "@/components/UserReviewCard";
 import { Stars } from "@/components/Stars";
 import { Icon } from "@/components/icons";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const p = readCatalog().products.find((x) => x.id === id);
+  const p = (await readCatalog()).products.find((x) => x.id === id);
   if (!p) return { title: "Product" };
   const desc = p.blurb?.trim() || `${p.name} — a hand-packed Clue & Charm surprise. Secure checkout, UPI, Card & COD.`;
   return {
@@ -34,13 +34,25 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const catalog = readCatalog();
+  const catalog = await readCatalog();
   const product = catalog.products.find((p) => p.id === id);
   if (!product) notFound();
 
   const category = catalog.categories.find((c) => c.id === product.categoryId);
-  const reviews = reviewsForProduct(product.name);
+  const reviews = await reviewsForProduct(product.name);
   const avg = averageRating(reviews);
+
+  // Full description — use the product's own if set, else friendly mystery-box copy.
+  const description =
+    product.description?.trim() ||
+    `The ${product.name} is a hand-packed jewellery surprise, curated by a real person here in India. You won't see the exact pieces before it lands — that's the whole charm. Every box is put together to feel thoughtful and wearable, never random.`;
+
+  const INSIDE: [string, string][] = [
+    ["box", "5–7 hand-picked jewellery pieces — rings, pendants, earrings & more"],
+    ["sparkle", "Skin-friendly, anti-tarnish finishes made to be worn every day"],
+    ["heart", "A little note slip tucked in, so it feels personal"],
+    ["truck", "Gift-ready packaging · free shipping over ₹249 · COD available"],
+  ];
 
   const productLd = {
     "@context": "https://schema.org",
@@ -101,7 +113,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </nav>
 
       {/* product */}
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+      <div id="top" className="mt-6 grid scroll-mt-24 gap-10 lg:grid-cols-2">
         <div className="overflow-hidden rounded-[var(--radius-soft)] border border-line">
           {product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -133,6 +145,37 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
+      {/* about / description */}
+      <section className="mt-16 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <span className="eyebrow block">about this box</span>
+          <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">What makes it special</h2>
+          <div className="mx-0 mt-4 h-px w-20 bg-gradient-to-r from-gold/60 to-transparent" />
+          <p className="mt-5 leading-relaxed text-stone">{description}</p>
+          <p className="mt-3 leading-relaxed text-stone">
+            Leave a little note about your vibe and colours at checkout, and a real person packs it
+            by hand — so the surprise feels picked for you, not pulled off a shelf.
+          </p>
+        </div>
+
+        <div className="card p-6 md:p-7">
+          <h3 className="font-display text-lg font-bold text-ink">What&apos;s inside</h3>
+          <ul className="mt-5 space-y-4">
+            {INSIDE.map(([icon, text]) => {
+              const I = Icon[icon as keyof typeof Icon];
+              return (
+                <li key={text} className="flex gap-3">
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-cream text-clay ring-1 ring-gold/30">
+                    <I width={16} height={16} />
+                  </span>
+                  <span className="text-sm leading-relaxed text-stone">{text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
       {/* reviews section */}
       <section id="reviews" className="mt-16 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -149,13 +192,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             {reviews.map((r) => <UserReviewCard key={r.id} review={r} />)}
           </div>
         ) : (
-          <p className="mt-4 text-stone">This box has no reviews yet. Bought it? Share your thoughts below 🤍</p>
+          <p className="mt-4 text-stone">No reviews yet — real reviews from verified buyers will show up here.</p>
         )}
 
-        {/* write a review */}
+        {/* write a review — buyers only */}
         <div className="mt-10 max-w-2xl">
-          <h3 className="mb-4 text-lg font-bold text-ink">Write a review</h3>
-          <ReviewForm product={product.name} />
+          <ReviewGate product={product.name} />
         </div>
       </section>
     </div>

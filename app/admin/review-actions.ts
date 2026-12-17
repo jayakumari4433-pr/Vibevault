@@ -15,11 +15,11 @@ function refresh() {
 
 export async function setReviewStatusAction(id: string, status: UserReview["status"]) {
   await guard();
-  setReviewStatus(id, status);
+  await setReviewStatus(id, status);
   refresh();
 }
 export async function deleteReviewAction(id: string) {
   await guard();
-  deleteReview(id);
+  await deleteReview(id);
   refresh();
 }

@@ -14,21 +14,21 @@ function refresh() {
 
 export async function addCouponAction(input: Omit<Coupon, "uses">) {
   await guard();
-  if (input.code.trim()) addCoupon(input);
+  if (input.code.trim()) await addCoupon(input);
   refresh();
 }
 export async function toggleCouponAction(code: string, active: boolean) {
   await guard();
-  updateCoupon(code, { active });
+  await updateCoupon(code, { active });
   refresh();
 }
 export async function editCouponAction(code: string, patch: Partial<Coupon>) {
   await guard();
-  updateCoupon(code, patch);
+  await updateCoupon(code, patch);
   refresh();
 }
 export async function deleteCouponAction(code: string) {
   await guard();
-  deleteCoupon(code);
+  await deleteCoupon(code);
   refresh();
 }

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   description: "Everything Clue & Charm makes — mystery boxes and jewellery boxes across every category.",
 };
 
-export default function ProductsPage() {
-  const catalog = readCatalog();
+export default async function ProductsPage() {
+  const catalog = await readCatalog();
 
   return (
     <div className="vv-container py-14">

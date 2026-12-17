@@ -6,6 +6,7 @@ import { ReviewForm } from "@/components/ReviewForm";
 import { supabaseConfigured } from "@/lib/supabase/admin";
 import { getOrder, type DbOrder } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
+import { buildProductRefMap, resolveProduct } from "@/lib/product-link";
 import { inr } from "@/lib/format";
 import type { OrderStatus } from "@/lib/types";
 
@@ -39,6 +40,7 @@ export default async function OrderPage({
   const currentIndex = ORDER.indexOf(status);
   const { whatsapp } = await getSettings();
   const firstProduct = order?.order_items?.[0]?.name ?? "";
+  const productRefs = await buildProductRefMap();
 
   return (
     <div className="vv-container py-16">
@@ -72,14 +74,37 @@ export default async function OrderPage({
         {order && order.order_items.length > 0 && (
           <div className="card mt-8 p-6 md:p-8">
             <h2 className="text-lg font-bold text-ink">Order details</h2>
-            <ul className="mt-4 space-y-2 text-sm">
-              {order.order_items.map((it) => (
-                <li key={it.id} className="flex justify-between">
-                  <span className="text-stone">{it.name} {it.qty > 1 && `× ${it.qty}`}</span>
-                  <span className="font-medium text-ink">{inr(it.price * it.qty)}</span>
-                </li>
-              ))}
-              <li className="flex justify-between border-t border-line pt-2 font-bold text-ink">
+            <ul className="mt-4 space-y-3 text-sm">
+              {order.order_items.map((it) => {
+                const ref = resolveProduct(it.name, productRefs);
+                const row = (
+                  <>
+                    <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream text-clay">
+                      {ref?.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={ref.image} alt={it.name ?? ""} className="h-full w-full object-cover" />
+                      ) : (
+                        <Icon.box width={24} height={24} />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-semibold text-ink">{it.name} {it.qty > 1 && `× ${it.qty}`}</div>
+                      {ref?.href && <span className="text-xs text-clay">View product →</span>}
+                    </div>
+                    <span className="shrink-0 font-medium text-ink">{inr(it.price * it.qty)}</span>
+                  </>
+                );
+                return ref?.href ? (
+                  <li key={it.id}>
+                    <Link href={ref.href} className="flex items-center gap-3 rounded-xl p-1 transition-colors hover:bg-cream">
+                      {row}
+                    </Link>
+                  </li>
+                ) : (
+                  <li key={it.id} className="flex items-center gap-3 p-1">{row}</li>
+                );
+              })}
+              <li className="flex justify-between border-t border-line pt-3 font-bold text-ink">
                 <span>Total {order.payment === "cod" ? "(Cash on Delivery)" : "(Paid)"}</span>
                 <span>{inr(order.amount)}</span>
               </li>

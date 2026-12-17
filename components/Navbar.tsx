@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { Icon } from "./icons";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useAuth } from "@/lib/auth";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { SearchBox } from "./SearchBox";
@@ -20,6 +21,7 @@ const links = [
 
 export function Navbar() {
   const { count, ready, openCart } = useCart();
+  const { count: wishCount, ready: wishReady } = useWishlist();
   const { user } = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -27,18 +29,18 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-sand/85 backdrop-blur-xl">
       <nav className="vv-container flex h-16 items-center justify-between">
-        <Link href="/" aria-label="Clue & Charm home">
+        <Link href="/" aria-label="Clue & Charm home" className="shrink-0">
           <Logo />
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden shrink-0 items-center gap-0.5 md:flex">
           {links.map((l) => {
             const active = pathname === l.href;
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors ${
                   active ? "text-ink" : "text-stone hover:text-ink"
                 }`}
               >
@@ -48,21 +50,33 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           {/* search — live dropdown on desktop, icon link on mobile */}
           <SearchBox />
           <Link href="/search" className="rounded-full border border-line bg-paper p-2.5 text-ink hover:bg-cream lg:hidden" aria-label="Search">
             <Icon.search />
           </Link>
-          {/* theme dots — hidden on small screens (moved into the mobile menu) */}
-          <div className="hidden sm:block">
+          {/* theme dots — desktop only (in the mobile menu otherwise) */}
+          <div className="hidden lg:block">
             <ThemeSwitcher />
           </div>
           <Link
             href={user ? "/account" : "/login"}
-            className="hidden rounded-full border border-line bg-paper px-3 py-2 text-sm font-medium text-ink hover:bg-cream sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full border border-line bg-paper px-3.5 py-2 text-sm font-medium text-ink hover:bg-cream sm:inline-flex"
           >
             {user ? `Hi, ${user.name.split(" ")[0]}` : "Log in"}
+          </Link>
+          <Link
+            href="/wishlist"
+            className="relative rounded-full border border-line bg-paper p-2.5 text-ink transition-colors hover:bg-cream hover:text-clay"
+            aria-label={`Wishlist${wishReady && wishCount ? `, ${wishCount} saved` : ""}`}
+          >
+            <Icon.heart fill="none" />
+            {wishReady && wishCount > 0 && (
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold text-white">
+                {wishCount}
+              </span>
+            )}
           </Link>
           <button
             type="button"

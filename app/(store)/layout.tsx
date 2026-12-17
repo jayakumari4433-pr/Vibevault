@@ -1,4 +1,5 @@
 import { CartProvider } from "@/lib/cart";
+import { WishlistProvider } from "@/lib/wishlist";
 import { AuthProvider } from "@/lib/auth";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -12,14 +13,16 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
   return (
     <AuthProvider>
       <CartProvider>
-        <AnnouncementBar />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <CartDrawer />
-        <ScrollToTop />
-        <HelpBot />
-        <SparkleCursor />
+        <WishlistProvider>
+          <AnnouncementBar />
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CartDrawer />
+          <ScrollToTop />
+          <HelpBot />
+          <SparkleCursor />
+        </WishlistProvider>
       </CartProvider>
     </AuthProvider>
   );

@@ -1,9 +1,11 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { supabaseAdmin, supabaseConfigured } from "./supabase/admin";
 import type { Catalog, Category, CatalogProduct } from "./catalog-types";
 
 const FILE = path.join(process.cwd(), "data", "catalog.json");
+const SETTINGS_KEY = "catalog";
 
 const SEED: Catalog = {
   categories: [
@@ -42,28 +44,56 @@ const SEED: Catalog = {
   ],
 };
 
-function ensureFile(): void {
+/* ------------------------------------------------------------------ *
+ * Storage: the whole catalog lives as one JSON row in the Supabase
+ * `settings` table (key = "catalog") so admin edits persist on
+ * serverless hosting. Without Supabase (pure local dev) it falls back
+ * to data/catalog.json. Both paths return the same Catalog shape.
+ * ------------------------------------------------------------------ */
+
+async function readFromStore(): Promise<Catalog | null> {
+  if (supabaseConfigured()) {
+    try {
+      const { data } = await supabaseAdmin()
+        .from("settings")
+        .select("value")
+        .eq("key", SETTINGS_KEY)
+        .maybeSingle();
+      return (data?.value as Catalog) ?? null;
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return JSON.parse(fs.readFileSync(FILE, "utf8")) as Catalog;
+  } catch {
+    return null;
+  }
+}
+
+async function writeToStore(c: Catalog): Promise<void> {
+  if (supabaseConfigured()) {
+    const { error } = await supabaseAdmin()
+      .from("settings")
+      .upsert({ key: SETTINGS_KEY, value: c }, { onConflict: "key" });
+    if (error) throw error;
+    return;
+  }
   try {
     const dir = path.dirname(FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    if (!fs.existsSync(FILE)) fs.writeFileSync(FILE, JSON.stringify(SEED, null, 2));
+    fs.writeFileSync(FILE, JSON.stringify(c, null, 2));
   } catch {
-    /* read-only fs (e.g. serverless) — fall back to seed in memory */
+    /* read-only fs — nothing to persist to */
   }
 }
 
-export function readCatalog(): Catalog {
-  ensureFile();
-  try {
-    const raw = fs.readFileSync(FILE, "utf8");
-    return JSON.parse(raw) as Catalog;
-  } catch {
-    return SEED;
-  }
-}
-
-function writeCatalog(c: Catalog): void {
-  fs.writeFileSync(FILE, JSON.stringify(c, null, 2));
+export async function readCatalog(): Promise<Catalog> {
+  const stored = await readFromStore();
+  if (stored) return stored;
+  // first run — seed the store so future admin edits have a base to persist to
+  await writeToStore(SEED).catch(() => {});
+  return SEED;
 }
 
 function slugify(s: string): string {
@@ -74,75 +104,75 @@ function uid(prefix: string): string {
 }
 
 // ---------- Categories ----------
-export function addCategory(name: string, blurb?: string): void {
-  const c = readCatalog();
+export async function addCategory(name: string, blurb?: string): Promise<void> {
+  const c = await readCatalog();
   const slug = slugify(name);
   const id = c.categories.some((x) => x.id === slug) ? uid(slug) : slug;
   c.categories.push({ id, name: name.trim(), slug: id, blurb: blurb?.trim() || undefined, subcategories: [] });
-  writeCatalog(c);
+  await writeToStore(c);
 }
-export function renameCategory(id: string, name: string, blurb?: string): void {
-  const c = readCatalog();
+export async function renameCategory(id: string, name: string, blurb?: string): Promise<void> {
+  const c = await readCatalog();
   const cat = c.categories.find((x) => x.id === id);
   if (cat) {
     cat.name = name.trim();
     if (blurb !== undefined) cat.blurb = blurb.trim() || undefined;
-    writeCatalog(c);
+    await writeToStore(c);
   }
 }
-export function deleteCategory(id: string): void {
-  const c = readCatalog();
+export async function deleteCategory(id: string): Promise<void> {
+  const c = await readCatalog();
   c.categories = c.categories.filter((x) => x.id !== id);
   c.products = c.products.filter((p) => p.categoryId !== id);
-  writeCatalog(c);
+  await writeToStore(c);
 }
 
 // ---------- Subcategories ----------
-export function addSubcategory(categoryId: string, name: string): void {
-  const c = readCatalog();
+export async function addSubcategory(categoryId: string, name: string): Promise<void> {
+  const c = await readCatalog();
   const cat = c.categories.find((x) => x.id === categoryId);
   if (cat) {
     const id = uid(slugify(name));
     cat.subcategories.push({ id, name: name.trim() });
-    writeCatalog(c);
+    await writeToStore(c);
   }
 }
-export function deleteSubcategory(categoryId: string, subId: string): void {
-  const c = readCatalog();
+export async function deleteSubcategory(categoryId: string, subId: string): Promise<void> {
+  const c = await readCatalog();
   const cat = c.categories.find((x) => x.id === categoryId);
   if (cat) {
     cat.subcategories = cat.subcategories.filter((s) => s.id !== subId);
     c.products.forEach((p) => {
       if (p.categoryId === categoryId && p.subcategoryId === subId) p.subcategoryId = undefined;
     });
-    writeCatalog(c);
+    await writeToStore(c);
   }
 }
 
 // ---------- Products ----------
-export function addProduct(input: Omit<CatalogProduct, "id" | "active"> & { active?: boolean }): void {
-  const c = readCatalog();
+export async function addProduct(input: Omit<CatalogProduct, "id" | "active"> & { active?: boolean }): Promise<void> {
+  const c = await readCatalog();
   c.products.push({ ...input, id: uid("p"), active: input.active ?? true });
-  writeCatalog(c);
+  await writeToStore(c);
 }
-export function updateProduct(id: string, patch: Partial<CatalogProduct>): void {
-  const c = readCatalog();
+export async function updateProduct(id: string, patch: Partial<CatalogProduct>): Promise<void> {
+  const c = await readCatalog();
   const p = c.products.find((x) => x.id === id);
   if (p) {
     Object.assign(p, patch);
-    writeCatalog(c);
+    await writeToStore(c);
   }
 }
-export function deleteProduct(id: string): void {
-  const c = readCatalog();
+export async function deleteProduct(id: string): Promise<void> {
+  const c = await readCatalog();
   c.products = c.products.filter((p) => p.id !== id);
-  writeCatalog(c);
+  await writeToStore(c);
 }
 
 // ---------- Reads ----------
-export function getCategoryBySlug(slug: string): Category | undefined {
-  return readCatalog().categories.find((c) => c.slug === slug || c.id === slug);
+export async function getCategoryBySlug(slug: string): Promise<Category | undefined> {
+  return (await readCatalog()).categories.find((c) => c.slug === slug || c.id === slug);
 }
-export function productsIn(categoryId: string): CatalogProduct[] {
-  return readCatalog().products.filter((p) => p.categoryId === categoryId && p.active);
+export async function productsIn(categoryId: string): Promise<CatalogProduct[]> {
+  return (await readCatalog()).products.filter((p) => p.categoryId === categoryId && p.active);
 }

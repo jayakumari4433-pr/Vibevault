@@ -50,7 +50,7 @@ export default function CartPage() {
           {items.map((item) => (
             <div key={item.lineId} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
               <div data-vibe={item.vibe} className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-line">
-                <ProductMedia type={item.type} image={getProduct(item.productId)?.image} alt={item.name} className="h-full w-full" />
+                <ProductMedia type={item.type} image={item.image ?? getProduct(item.productId)?.image} alt={item.name} className="h-full w-full" />
               </div>
 
               <div className="flex-1">

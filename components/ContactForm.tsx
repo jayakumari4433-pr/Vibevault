@@ -30,12 +30,17 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div className="card p-8 text-center">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-cream text-clay">
-          <Icon.check width={26} height={26} />
+      <div className="card flex flex-col items-center justify-center p-10 text-center">
+        <div
+          className="grid h-16 w-16 place-items-center rounded-full text-white shadow-[var(--shadow-soft)] ring-1 ring-gold/40"
+          style={{ background: "linear-gradient(135deg, var(--color-clay), var(--color-clay-deep))" }}
+        >
+          <Icon.check width={30} height={30} />
         </div>
-        <h3 className="mt-4 text-xl font-bold text-ink">Message sent 🤍</h3>
-        <p className="mt-2 text-stone">
+        <h3 className="mt-5 flex items-center gap-2 text-2xl font-bold text-ink">
+          Message sent! <Icon.heart width={22} height={22} className="text-clay" />
+        </h3>
+        <p className="mt-2 max-w-sm text-stone">
           Thanks, {form.name.split(" ")[0] || "friend"} — we&apos;ll get back to
           you on WhatsApp or email within a day.
         </p>
@@ -44,7 +49,7 @@ export function ContactForm() {
             setSent(false);
             setForm({ name: "", email: "", phone: "", message: "" });
           }}
-          className="btn btn-ghost mt-5"
+          className="btn btn-ghost mt-6"
         >
           Send another
         </button>
@@ -53,8 +58,12 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="card space-y-4 p-6 md:p-7">
-      <h2 className="text-lg font-bold text-ink">Send us a message</h2>
+    <form onSubmit={submit} className="card space-y-4 p-6 md:p-8">
+      <div>
+        <h2 className="font-display text-2xl font-bold text-ink">Send us a message</h2>
+        <p className="mt-1 text-sm text-stone">Fill this in and a real person will reply — promise.</p>
+        <div className="mt-4 h-px w-full bg-gradient-to-r from-gold/50 via-line to-transparent" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="text-sm font-medium text-stone">Your name</span>
@@ -91,14 +100,16 @@ export function ContactForm() {
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
           rows={5}
-          placeholder="Tell us anything — an order question, a custom request, a hello 🤍"
+          placeholder="Tell us anything — an order question, a custom request, a hello ✨"
           className="field mt-1.5 resize-none"
         />
       </label>
-      <button type="submit" disabled={!valid || sending} className="btn btn-accent h-12 w-full text-base">
-        {sending ? "Sending…" : "Send message"}
+      <button type="submit" disabled={!valid || sending} className="btn btn-accent h-12 w-full text-base font-bold">
+        {sending ? "Sending…" : <>Send message <Icon.arrow width={18} height={18} /></>}
       </button>
-      <p className="text-center text-xs text-mute">We usually reply within a day.</p>
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-mute">
+        <Icon.lock width={13} height={13} /> Private &amp; secure — we usually reply within a day.
+      </p>
     </form>
   );
 }

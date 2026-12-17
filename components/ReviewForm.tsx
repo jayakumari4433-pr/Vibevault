@@ -66,7 +66,7 @@ export function ReviewForm({
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-cream text-clay">
           <Icon.check width={26} height={26} />
         </div>
-        <h3 className="mt-4 text-xl font-bold text-ink">Thank you 🤍</h3>
+        <h3 className="mt-4 flex items-center justify-center gap-2 text-xl font-bold text-ink">Thank you <Icon.heart width={18} height={18} className="text-clay" /></h3>
         <p className="mt-2 text-stone">
           Your review was sent! It&apos;ll appear on the site once our team approves it.
         </p>
@@ -110,7 +110,7 @@ export function ReviewForm({
 
       <label className="block">
         <span className="text-sm font-medium text-stone">Your review</span>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className="field mt-1.5 resize-none" placeholder="What did you think? What arrived? How did it feel? 🤍" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className="field mt-1.5 resize-none" placeholder="What did you think? What arrived? How did it feel? ✨" />
       </label>
 
       {/* media upload */}

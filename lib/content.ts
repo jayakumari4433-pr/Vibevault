@@ -85,7 +85,7 @@ export const genzQuotes = [
 /** Trust-first — lead with these before selling anything. */
 export const trustPoints = [
   {
-    icon: "heart",
+    icon: "users",
     title: "A real, tiny team in India",
     text: "Not a faceless dropshipper. Every box is hand-packed by people who actually care how you feel opening it.",
   },
@@ -108,7 +108,7 @@ export const trustPoints = [
 
 /** Honest promise instead of a returns policy. */
 export const honestPromise = {
-  title: "The honest bit 🤍",
+  title: "The honest bit",
   points: [
     "These are mystery boxes, so they can't be returned or exchanged — the surprise is the whole point.",
     "But we pour real love into every single one, matched to what you told us.",

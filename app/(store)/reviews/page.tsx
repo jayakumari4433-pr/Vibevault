@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   description: "Real reviews from Clue & Charm customers — with their photos and videos.",
 };
 
-export default function ReviewsPage() {
-  const approved = listApprovedReviews();
+export default async function ReviewsPage() {
+  const approved = await listApprovedReviews();
   const avg = averageRating(approved);
 
   return (

@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     }
 
     if (body?.coupon) {
-      try { incrementUse(String(body.coupon)); } catch { /* ignore */ }
+      try { await incrementUse(String(body.coupon)); } catch { /* ignore */ }
     }
 
     if (supabaseConfigured()) {

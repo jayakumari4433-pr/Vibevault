@@ -31,6 +31,7 @@ export function BuyBox() {
       price,
       qty: 1,
       note: note.trim() || undefined,
+      image: MYSTERY_BOX.image,
     });
     if (goToCart) {
       router.push("/cart");
