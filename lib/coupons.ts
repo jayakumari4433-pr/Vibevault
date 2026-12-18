@@ -11,6 +11,11 @@ const SEED: Coupon[] = [
   { code: "FIRST10", description: "10% off your first order", type: "percent", value: 10, minOrder: 0, active: true, uses: 0 },
   { code: "TREAT50", description: "₹50 off orders above ₹249", type: "flat", value: 50, minOrder: 249, active: true, uses: 0 },
   { code: "DIWALI25", description: "25% off festival sale", type: "percent", value: 25, minOrder: 0, active: false, uses: 0 },
+  // Spin-the-wheel reward codes (auto-applied when won)
+  { code: "SPIN5", description: "5% off — spin win", type: "percent", value: 5, minOrder: 0, active: true, uses: 0 },
+  { code: "SPIN10", description: "10% off — spin win", type: "percent", value: 10, minOrder: 0, active: true, uses: 0 },
+  { code: "SPIN15", description: "15% off — spin win", type: "percent", value: 15, minOrder: 0, active: true, uses: 0 },
+  { code: "SPIN20", description: "20% off — spin win", type: "percent", value: 20, minOrder: 0, active: true, uses: 0 },
 ];
 
 /* Coupons live as a JSON array in the Supabase `settings` table (key =

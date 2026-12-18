@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
+import { PageHero } from "@/components/PageHero";
 import { Icon } from "@/components/icons";
 import { getSettings } from "@/lib/settings";
 
@@ -48,30 +49,17 @@ export default async function ContactPage() {
   ];
 
   return (
-    <div className="relative overflow-hidden">
-      {/* ambient glows */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-[-8rem] h-80 w-80 -translate-x-1/2 rounded-full bg-[var(--accent-soft)] blur-[120px]" />
-        <div
-          className="absolute right-[-6rem] top-40 h-72 w-72 rounded-full opacity-50 blur-[120px]"
-          style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--color-gold) 40%, transparent), transparent 70%)" }}
-        />
-      </div>
+    <div className="overflow-hidden">
+      <PageHero
+        dark={false}
+        image="/images/contact-hero.jpg"
+        eyebrow="contact us"
+        title={<>We&apos;d love to <span className="text-gradient">hear from you</span></>}
+        subtitle="A question about an order, a custom request, or just a hello — reach us whichever way is easiest. A real person always replies."
+      />
 
       <div className="vv-container py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow">contact us</span>
-          <h1 className="mt-2 text-4xl font-bold text-ink sm:text-5xl">
-            We&apos;d love to <span className="text-gradient">hear from you</span>
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-stone">
-            A question about an order, a custom request, or just a hello — reach
-            us whichever way is easiest. A real person always replies.
-          </p>
-          <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent" />
-        </div>
-
-        <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
           {/* methods */}
           <div className="space-y-4">
             {methods.map((m) => {
@@ -123,7 +111,34 @@ export default async function ContactPage() {
           {/* form */}
           <ContactForm />
         </div>
+
+        {/* ── FAQ ─────────────────────────────────── */}
+        <div className="mx-auto mt-20 max-w-3xl">
+          <div className="text-center">
+            <span className="eyebrow block">before you ask</span>
+            <h2 className="mt-2 text-3xl font-bold text-ink sm:text-4xl">Quick answers</h2>
+            <div className="mx-auto mt-4 h-px w-20 bg-gradient-to-r from-transparent via-gold to-transparent" />
+          </div>
+          <div className="mt-8 space-y-3">
+            {FAQS.map(([q, a]) => (
+              <details key={q} className="card group p-5 [&_summary]:cursor-pointer">
+                <summary className="flex items-center justify-between gap-4 font-semibold text-ink marker:content-['']">
+                  {q}
+                  <span className="shrink-0 text-clay transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-stone">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+const FAQS: [string, string][] = [
+  ["How does a mystery box work?", "Pick a themed box, leave a little note about your vibe, and our team hand-packs 10–15 surprise jewellery pieces matched to you. You don't see the exact pieces until it arrives — that's the charm."],
+  ["How long does delivery take?", "Orders are packed within 1–2 working days and delivered pan-India, usually within 4–7 days. You'll get a WhatsApp update at every step, with a live tracking link once it ships."],
+  ["What are the payment options?", "UPI, cards and net banking (securely via Razorpay), plus Cash on Delivery. Free shipping on orders over ₹249."],
+  ["Can I return a mystery box?", "Because every box is a hand-packed surprise, boxes aren't returnable. But if anything arrives damaged, send us one photo on WhatsApp and we'll make it right — no drama. 🤍"],
+];

@@ -1,90 +1,94 @@
 import Link from "next/link";
 import { trustPoints } from "@/lib/content";
-import { MYSTERY_BOX } from "@/lib/box";
-import { readCatalog } from "@/lib/catalog";
-import { inr } from "@/lib/format";
-import { BuyBox } from "@/components/BuyBox";
-import { CatalogGrid } from "@/components/CatalogGrid";
 import { UserReviewCard } from "@/components/UserReviewCard";
 import { listApprovedReviews } from "@/lib/reviews-store";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { Reveal } from "@/components/motion/Reveal";
-import { LuckyGift } from "@/components/LuckyGift";
+import { SpinWheel } from "@/components/SpinWheel";
 import { HeroMascot } from "@/components/HeroMascot";
-import { HeroImage } from "@/components/HeroImage";
 import { VibeBoxes } from "@/components/VibeBoxes";
 import { Icon } from "@/components/icons";
 
-const CATEGORY_TILES = [
-  { name: "Mystery Boxes", sub: "Shop surprise boxes", href: "/category/mystery", img: "/images/jewellery.jpg" },
-  { name: "Necklaces", sub: "Explore collection", href: "/products", img: "/images/pendant.jpg" },
-  { name: "Rings", sub: "Find your style", href: "/products", img: "/images/ring.jpg" },
-  { name: "Earrings", sub: "View collection", href: "/products", img: "/images/jewellery-extra.jpg" },
-];
-
 export const dynamic = "force-dynamic";
 
-const GALLERY = [
-  { img: "/images/jewellery.jpg", cap: "the everyday edit ✨" },
-  { img: "/images/ring.jpg", cap: "it's giving main character" },
-  { img: "/images/pendant.jpg", cap: "close to the heart 🤍" },
-  { img: "/images/jewellery-extra.jpg", cap: "statement season" },
-  { img: "/images/customize.jpg", cap: "wrapped with love 🎀" },
+const EXPERIENCE: [keyof typeof Icon, string, string][] = [
+  ["sparkle", "Pick Your Vibe", "Choose a mystery box that matches your style."],
+  ["truck", "Receive Your Box", "A hand-packed mystery box delivered to your doorstep."],
+  ["heart", "Discover the Mystery", "Unbox 10–15 unique jewellery pieces."],
+];
+
+const LOVE: [keyof typeof Icon, string][] = [
+  ["box", "Curated with love"],
+  ["star", "Unique, hard-to-find designs"],
+  ["sparkle", "A new surprise every time"],
+  ["heart", "Thoughtful & gift-ready"],
+];
+
+const FAQS: [string, string][] = [
+  ["What is a mystery jewellery box?", "A hand-packed box of 10–15 surprise jewellery pieces, curated to a theme you pick — you don't see the exact pieces until it arrives. That's the charm."],
+  ["How many pieces are inside?", "Every box contains 10–15 pieces — rings, pendants, earrings, charms and more, matched to your chosen vibe."],
+  ["Can I choose specific items?", "You pick the theme and leave a little note about your vibe, and our team curates the pieces for you. The surprise is the whole experience!"],
+  ["How long does delivery take?", "Orders are packed in 1–2 working days and delivered pan-India, usually within 4–7 days, with WhatsApp tracking the whole way."],
 ];
 
 export default async function HomePage() {
-  const catalog = await readCatalog();
-  const bestSellers = catalog.products.filter((p) => p.active).slice(0, 6);
   const userReviews = (await listApprovedReviews()).slice(0, 6);
 
   return (
     <>
       {/* ---------------- HERO ---------------- */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute left-[-6rem] top-[-8rem] h-[28rem] w-[28rem] rounded-full bg-[var(--accent-soft)] blur-[120px]" />
-          <div className="absolute right-[-6rem] bottom-[-6rem] h-80 w-80 rounded-full bg-gold/10 blur-[110px]" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-mystery.jpg"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
+        />
+        {/* legibility overlay — darker on the left where the text sits */}
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(90deg, rgba(38,8,18,0.94) 0%, rgba(38,8,18,0.82) 34%, rgba(38,8,18,0.4) 62%, rgba(38,8,18,0.06) 100%)" }}
+        />
 
-        <div className="vv-container grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
-          <div className="animate-in">
-            <span className="chip chip-accent">
-              <Icon.sparkle width={14} height={14} /> A new kind of jewellery experience
+        <div className="vv-container relative flex min-h-[460px] flex-col justify-center py-16 md:min-h-[560px] md:py-24">
+          <div className="max-w-xl animate-in">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-white/5 px-4 py-1.5 text-sm font-semibold text-gold backdrop-blur">
+              <Icon.sparkle width={15} height={15} /> Mystery Jewellery Boxes
             </span>
-            <h1 className="mt-5 text-5xl font-bold leading-[1.03] text-ink sm:text-6xl">
-              Follow the clue.
-              <span className="block">
-                Find the <span className="italic text-gradient">charm.</span>
-              </span>
+            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] sm:text-5xl md:text-6xl" style={{ color: "#fff" }}>
+              Jewellery with
+              <br />a Hint of{" "}
+              <span className="italic" style={{ color: "var(--color-gold)" }}>Mystery</span>
             </h1>
-            <p className="mt-5 max-w-md text-lg text-stone">
-              A hand-packed surprise, tailored to your taste. Pick your box — from{" "}
-              <span className="font-semibold text-ink">{inr(149)}</span> — and discover something magical inside.
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-white/80">
+              Curated mystery boxes filled with unique, aesthetic jewellery pieces to match your vibe.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/products" className="btn btn-accent h-12 px-7 text-base">
-                Shop now <Icon.arrow width={18} height={18} />
+              <Link href="/category/mystery" className="btn btn-accent h-12 px-7 text-base">
+                Explore mystery boxes <Icon.arrow width={18} height={18} />
               </Link>
-              <Link href="/#mystery-box" className="btn btn-ghost h-12 px-7 text-base">
-                The Mystery Box
+              <Link
+                href="/about"
+                className="btn h-12 px-7 text-base font-semibold text-gold ring-1 ring-gold/50 transition-colors hover:bg-white/10"
+                style={{ background: "transparent" }}
+              >
+                How it works
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-stone">
-              <span className="inline-flex items-center gap-1.5">
-                <Icon.star width={16} height={16} className="text-gold" /> 4.9/5 Rated
+            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-white/85">
+              <span className="inline-flex items-center gap-2">
+                <Icon.box width={18} height={18} className="text-gold" /> 10–15 Surprise Pieces
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Icon.heart width={15} height={15} className="text-clay" /> 50K+ Happy Unboxers
+              <span className="hidden h-4 w-px bg-white/25 sm:block" />
+              <span className="inline-flex items-center gap-2">
+                <Icon.sparkle width={18} height={18} className="text-gold" /> Unique &amp; Aesthetic Designs
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Icon.sparkle width={15} height={15} className="text-clay" /> New Drops Weekly
+              <span className="hidden h-4 w-px bg-white/25 sm:block" />
+              <span className="inline-flex items-center gap-2">
+                <Icon.heart width={18} height={18} className="text-gold" /> Hand-packed with Care
               </span>
             </div>
-          </div>
-
-          {/* hero image (theme-matched, whole image shown) */}
-          <div className="animate-in">
-            <HeroImage />
           </div>
         </div>
       </section>
@@ -109,74 +113,82 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------------- SHOP BY CATEGORY ---------------- */}
-      <section className="vv-container py-16">
-        <SectionHead eyebrow="shop by category" title="Find your kind of surprise" center />
-        <Reveal stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORY_TILES.map((c) => (
-            <Link
-              key={c.name}
-              href={c.href}
-              className="lift group relative aspect-[4/5] overflow-hidden rounded-[var(--radius-soft)] border border-line"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.img} alt={c.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/15 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="font-display text-xl font-bold text-white drop-shadow">{c.name}</h3>
-                <p className="mt-0.5 text-sm font-medium text-white/90">{c.sub} →</p>
-              </div>
-            </Link>
-          ))}
-        </Reveal>
-      </section>
-
-      {/* ---------------- MYSTERY BOX (signature) ---------------- */}
-      <section id="mystery-box" className="border-y border-line surface-cream scroll-mt-20">
-        <div className="vv-container grid items-start gap-10 py-16 lg:grid-cols-[1fr_1.1fr]">
-          <div className="lg:sticky lg:top-24">
-            <span className="chip chip-accent">★ our signature</span>
-            <h2 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">The Mystery Box</h2>
-            <p className="mt-3 text-stone">{MYSTERY_BOX.blurb}</p>
-            <div className="mt-6 overflow-hidden rounded-[var(--radius-soft)] border border-line">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={MYSTERY_BOX.image} alt="The Mystery Box" className="aspect-[5/4] w-full object-cover" />
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-              {[
-                { k: "From", v: inr(MYSTERY_BOX.minPrice) },
-                { k: "Up to", v: inr(MYSTERY_BOX.maxPrice) },
-                { k: "Hand-packed", v: "always" },
-              ].map((s) => (
-                <div key={s.k} className="card p-3">
-                  <div className="text-xs text-mute">{s.k}</div>
-                  <div className="mt-0.5 text-sm font-bold text-ink">{s.v}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <BuyBox />
-        </div>
-      </section>
-
-      {/* ---------------- SHOP BY VIBE ---------------- */}
+      {/* ---------------- SHOP BY VIBE (the products) ---------------- */}
       <VibeBoxes />
 
-      {/* ---------------- BEST SELLERS ---------------- */}
-      <section className="vv-container py-16">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <SectionHead eyebrow="loved right now" title="Best sellers" />
-          <Link href="/products" className="inline-flex items-center gap-1 text-sm font-medium text-clay hover:underline">
-            View all <Icon.arrow width={16} height={16} />
-          </Link>
+      {/* ---------------- THE MYSTERY BOX EXPERIENCE (dark band) ---------------- */}
+      <section
+        className="relative overflow-hidden border-y border-line"
+        style={{ background: "linear-gradient(120deg, var(--nav-bg), color-mix(in srgb, var(--color-clay) 85%, #000))" }}
+      >
+        <div className="pointer-events-none absolute inset-0 opacity-50">
+          <div className="absolute left-[8%] top-[-3rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 30%, transparent)" }} />
+          <div className="absolute right-[12%] bottom-[-4rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-clay) 70%, transparent)" }} />
         </div>
-        <Reveal className="mt-10">
-          <CatalogGrid products={bestSellers} />
-        </Reveal>
+        <div className="vv-container relative grid items-center gap-8 py-14 md:grid-cols-[auto_1fr] md:gap-12">
+          <div className="md:border-r md:border-white/15 md:pr-12">
+            <span className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "var(--color-gold)" }}>how it works</span>
+            <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl" style={{ color: "#fff" }}>
+              The Mystery<br className="hidden sm:block" /> Box Experience
+            </h2>
+            <p className="mt-2 text-sm text-white/70">A little surprise, a lot of charm.</p>
+          </div>
+          <div className="grid gap-8 sm:grid-cols-3">
+            {EXPERIENCE.map(([icon, title, desc], i) => {
+              const I = Icon[icon];
+              return (
+                <div key={title} className="flex flex-col items-center gap-3 text-center">
+                  <span className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-gold/40" style={{ background: "rgba(255,255,255,0.08)", color: "var(--color-gold)" }}>
+                    <I width={24} height={24} />
+                  </span>
+                  <div className="font-display text-base font-bold" style={{ color: "#fff" }}>{i + 1}. {title}</div>
+                  <p className="text-sm leading-relaxed text-white/70">{desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      {/* ---------------- LUCKY GIFT DRAW ---------------- */}
-      <LuckyGift />
+      {/* ---------------- SPIN TO WIN ---------------- */}
+      <SpinWheel />
+
+      {/* ---------------- OUR STORY TEASER (light band) ---------------- */}
+      <section className="border-y border-line surface-cream py-16">
+        <div className="vv-container">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
+          <div className="overflow-hidden rounded-[var(--radius-soft)] border border-line shadow-[var(--shadow-soft)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/vibe/dark-romance.jpg" alt="The Clue & Charm story" className="aspect-[4/3] w-full object-cover" />
+          </div>
+          <div>
+            <span className="eyebrow block">our story</span>
+            <h2 className="mt-2 text-3xl font-bold text-ink sm:text-4xl">The Clue &amp; Charm story</h2>
+            <div className="mt-4 h-px w-20 bg-gradient-to-r from-gold to-transparent" />
+            <p className="mt-5 leading-relaxed text-stone">
+              Born from a love for mysteries, aesthetics and all things beautiful — Clue &amp; Charm
+              creates curated jewellery experiences that feel personal, exciting and a little magical.
+            </p>
+            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+              {LOVE.map(([icon, label]) => {
+                const I = Icon[icon];
+                return (
+                  <li key={label} className="flex items-center gap-2.5 text-sm text-stone">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-clay">
+                      <I width={15} height={15} />
+                    </span>
+                    {label}
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href="/about" className="btn btn-accent mt-7 h-12 px-7 text-base">
+              Read our story <Icon.arrow width={18} height={18} />
+            </Link>
+          </div>
+        </div>
+        </div>
+      </section>
 
       {/* ---------------- REVIEWS (real only) ---------------- */}
       {userReviews.length > 0 && (
@@ -193,30 +205,27 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ---------------- INSTAGRAM GALLERY ---------------- */}
-      <section className="border-y border-line surface-cream">
-        <div className="vv-container py-16">
-          <SectionHead eyebrow="@clueandcharm" title="Fresh from the vault" sub="Tag us to be featured on our page." center />
-          <Reveal stagger className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {GALLERY.map((g, i) => (
-              <a
-                key={i}
-                href="https://instagram.com/clueandcharm"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative aspect-square overflow-hidden rounded-xl border border-line"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.img} alt={g.cap} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-ink/70 to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
-                  <span className="text-xs font-medium text-cream">{g.cap}</span>
-                </div>
-                <span className="absolute right-2 top-2 text-cream/90 opacity-0 transition-opacity group-hover:opacity-100">
-                  <Icon.instagram width={16} height={16} />
-                </span>
-              </a>
+      {/* ---------------- FAQ (light band) ---------------- */}
+      <section className="border-y border-line surface-cream py-16">
+        <div className="vv-container">
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center">
+            <span className="eyebrow block">good to know</span>
+            <h2 className="mt-2 text-3xl font-bold text-ink sm:text-4xl">Frequently asked questions</h2>
+            <div className="mx-auto mt-4 h-px w-20 bg-gradient-to-r from-transparent via-gold to-transparent" />
+          </div>
+          <div className="mt-8 space-y-3">
+            {FAQS.map(([q, a]) => (
+              <details key={q} className="card group p-5 [&_summary]:cursor-pointer">
+                <summary className="flex items-center justify-between gap-4 font-semibold text-ink marker:content-['']">
+                  {q}
+                  <span className="shrink-0 text-xl leading-none text-clay transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-stone">{a}</p>
+              </details>
             ))}
-          </Reveal>
+          </div>
+        </div>
         </div>
       </section>
 

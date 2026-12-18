@@ -13,8 +13,8 @@ import { SearchBox } from "./SearchBox";
 
 const links = [
   { href: "/", label: "The Box" },
-  { href: "/products", label: "Shop" },
-  { href: "/category/mystery", label: "Mystery" },
+  { href: "/category/mystery", label: "Shop" },
+  { href: "/reviews", label: "Reviews" },
   { href: "/contact", label: "Contact" },
   { href: "/about", label: "About" },
 ];

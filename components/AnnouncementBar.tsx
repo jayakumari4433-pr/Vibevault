@@ -3,7 +3,7 @@ export function AnnouncementBar() {
     "✦ Free shipping over ₹249",
     "Cash on Delivery available",
     "Hand-packed with care in India 🇮🇳",
-    "Mystery boxes from ₹149",
+    "Mystery boxes from ₹499",
   ];
   return (
     <div className="relative z-10 border-b border-line surface-cream text-stone">

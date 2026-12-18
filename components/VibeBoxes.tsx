@@ -135,12 +135,12 @@ export function VibeBoxes() {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {VIBE_BOXES.map((v) => (
           <Link
             key={v.slug}
             href={`/vibe/${v.slug}`}
-            className="lift group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
+            className="lift group relative flex aspect-square flex-col justify-between overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
             style={{ background: `linear-gradient(150deg, ${v.from}, ${v.to})` }}
           >
             {v.img && (
@@ -149,14 +149,14 @@ export function VibeBoxes() {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/15" />
             <div className="relative">
-              <span className="text-3xl drop-shadow-md">{v.emoji}</span>
+              <span className="text-4xl drop-shadow-md">{v.emoji}</span>
             </div>
             <div className="relative">
-              <h3 className="font-display text-base font-bold leading-tight drop-shadow">{v.name}</h3>
-              <p className="mt-1 text-[11px] leading-snug text-white/85">{v.desc}</p>
-              <div className="mt-2 flex items-center justify-between">
-                <span className="text-sm font-bold drop-shadow">from {inr(v.price)}</span>
-                <span className="text-xs font-semibold text-white/90 transition-transform group-hover:translate-x-0.5">Shop →</span>
+              <h3 className="font-display text-lg font-bold leading-tight drop-shadow sm:text-xl">{v.name}</h3>
+              <p className="mt-1 text-xs leading-snug text-white/85 sm:text-sm">{v.desc}</p>
+              <div className="mt-2.5 flex items-center justify-between">
+                <span className="text-base font-bold drop-shadow">from {inr(v.price)}</span>
+                <span className="text-sm font-semibold text-white/90 transition-transform group-hover:translate-x-0.5">Shop →</span>
               </div>
             </div>
           </Link>

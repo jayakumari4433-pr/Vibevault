@@ -1,79 +1,77 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { readCatalog, getCategoryBySlug } from "@/lib/catalog";
-import { CatalogGrid } from "@/components/CatalogGrid";
-import { Reveal } from "@/components/motion/Reveal";
+import { MysteryBoxShop } from "@/components/MysteryBoxShop";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
+import { PageHero } from "@/components/PageHero";
+import { Icon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const cat = await getCategoryBySlug(slug);
-  if (!cat) return { title: "Category" };
-  const desc = cat.blurb?.trim() || `Shop ${cat.name} from Clue & Charm — India's feel-good mystery jewellery boxes.`;
-  return {
-    title: cat.name,
-    description: desc,
-    alternates: { canonical: `/category/${cat.slug}` },
-    openGraph: { title: `${cat.name} · Clue & Charm`, description: desc, url: `/category/${cat.slug}`, type: "website" },
-  };
-}
+export const metadata: Metadata = {
+  title: "All Mystery Boxes",
+  description:
+    "Shop Clue & Charm's themed mystery jewellery boxes — hand-packed surprises for every vibe, from ₹499.",
+  alternates: { canonical: "/category/mystery" },
+};
 
-export default async function CategoryPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const cat = await getCategoryBySlug(slug);
-  if (!cat) notFound();
+const TRUST: [keyof typeof Icon, string][] = [
+  ["box", "Curated Surprises"],
+  ["sparkle", "Unique Themes"],
+  ["heart", "Perfect for Gifting"],
+  ["truck", "Pan-India Delivery"],
+];
 
-  const all = (await readCatalog()).products.filter((p) => p.categoryId === cat.id && p.active);
-  const uncategorised = all.filter((p) => !p.subcategoryId || !cat.subcategories.some((s) => s.id === p.subcategoryId));
-
+// Every category leads to the one product line: the themed mystery boxes.
+export default function CategoryPage() {
   return (
-    <div className="vv-container py-14">
-      <nav className="text-sm text-mute">
-        <Link href="/products" className="hover:text-ink">All products</Link>
-        <span className="mx-2">/</span>
-        <span className="text-stone">{cat.name}</span>
-      </nav>
+    <div className="overflow-hidden">
+      {/* ── HERO ─────────────────────────────── */}
+      <PageHero
+        dark
+        image="/images/hero-mystery.jpg"
+        eyebrow="shop"
+        title={<>All <span className="text-gradient">Mystery</span> Boxes</>}
+        subtitle="A collection of themed jewellery surprises for every vibe, mood and story."
+      />
 
-      <div className="mt-4 max-w-2xl">
-        <span className="eyebrow">{cat.name}</span>
-        <h1 className="mt-2 text-4xl font-bold text-ink sm:text-5xl">{cat.name}</h1>
-        {cat.blurb && <p className="mt-3 text-lg text-stone">{cat.blurb}</p>}
-      </div>
+      {/* ── TRUST STRIP ──────────────────────── */}
+      <section className="border-b border-line bg-paper">
+        <div className="vv-container grid grid-cols-2 gap-4 py-5 md:grid-cols-4">
+          {TRUST.map(([icon, label]) => {
+            const I = Icon[icon];
+            return (
+              <div key={label} className="flex items-center justify-center gap-2.5 text-sm font-medium text-ink">
+                <I width={20} height={20} className="text-clay" /> {label}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* grouped by subcategory */}
-      {cat.subcategories.map((sub) => {
-        const products = all.filter((p) => p.subcategoryId === sub.id);
-        if (products.length === 0) return null;
-        return (
-          <section key={sub.id} className="mt-12">
-            <h2 className="text-2xl font-bold text-ink">{sub.name}</h2>
-            <Reveal className="mt-6">
-              <CatalogGrid products={products} />
-            </Reveal>
-          </section>
-        );
-      })}
+      {/* ── SHOP (filters + grid) ────────────── */}
+      <MysteryBoxShop />
 
-      {uncategorised.length > 0 && (
-        <section className="mt-12">
-          {cat.subcategories.length > 0 && <h2 className="text-2xl font-bold text-ink">More</h2>}
-          <Reveal className="mt-6">
-            <CatalogGrid products={uncategorised} />
-          </Reveal>
-        </section>
-      )}
-
-      {all.length === 0 && <p className="mt-12 text-mute">No products in this category yet.</p>}
+      {/* ── NEWSLETTER ───────────────────────── */}
+      <section className="vv-container pb-16">
+        <div
+          className="relative overflow-hidden rounded-[var(--radius-soft)] px-8 py-10 shadow-[var(--shadow-lift)] md:px-12"
+          style={{ background: "linear-gradient(120deg, var(--nav-bg), color-mix(in srgb, var(--color-clay) 85%, #000))" }}
+        >
+          <div className="pointer-events-none absolute inset-0 opacity-50">
+            <div className="absolute left-[-3rem] top-[-3rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 35%, transparent)" }} />
+          </div>
+          <div className="relative grid items-center gap-6 md:grid-cols-[1.3fr_1fr]">
+            <div className="text-center md:text-left">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl" style={{ color: "#fff" }}>
+                Get secret drops &amp; special offers ✨
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-white/70 md:mx-0">
+                Be the first to know about new mystery boxes, limited editions and exclusive deals.
+              </p>
+            </div>
+            <NewsletterSignup />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
