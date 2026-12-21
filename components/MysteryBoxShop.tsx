@@ -229,7 +229,7 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/25 backdrop-blur-sm">
               <Icon.sparkle width={13} height={13} /> Can&apos;t decide?
             </span>
-            <h3 className="mt-4 font-display text-2xl font-bold text-white sm:text-3xl md:text-[2.5rem] md:leading-tight">
+            <h3 className="mt-4 font-display text-2xl font-bold sm:text-3xl md:text-[2.5rem] md:leading-tight" style={{ color: "#fff" }}>
               Let fate pick your box
             </h3>
             <p className="mx-auto mt-3 max-w-lg text-white/85 md:mx-0">
