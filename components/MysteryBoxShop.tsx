@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { VibeBox } from "./VibeBoxes";
 import { useCart } from "@/lib/cart";
@@ -35,6 +35,20 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
   const [maxPrice, setMaxPrice] = useState(priceMax);
   const [sort, setSort] = useState<Sort>("popular");
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  // "Surprise me" — a featured box that rotates on every visit and can be
+  // re-rolled, so it's never stuck on the same one.
+  const [pickIdx, setPickIdx] = useState(0);
+  useEffect(() => {
+    if (boxes.length) setPickIdx(Math.floor(Math.random() * boxes.length));
+  }, [boxes.length]);
+  const reroll = () => {
+    if (boxes.length < 2) return;
+    let n = pickIdx;
+    while (n === pickIdx) n = Math.floor(Math.random() * boxes.length);
+    setPickIdx(n);
+  };
+  const featured = boxes[pickIdx] ?? boxes[0];
 
   const list = useMemo(() => {
     let r = boxes.filter((v) => v.price <= maxPrice);
@@ -197,19 +211,57 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
           </div>
         )}
 
-        {/* can't choose */}
-        <div className="card tint mt-8 flex flex-col items-center gap-3 p-8 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-paper text-clay shadow-sm">
-            <Icon.box width={24} height={24} />
-          </span>
-          <h3 className="font-display text-xl font-bold text-ink">Can&apos;t choose just one?</h3>
-          <p className="max-w-md text-sm text-stone">
-            Try our <span className="font-semibold text-ink">Mystic Nature</span> box and let fate pick your theme — our grandest surprise.
-          </p>
-          <Link href="/vibe/mystic-nature" className="btn btn-accent mt-1">
-            Explore the surprise box <Icon.arrow width={16} height={16} />
-          </Link>
-        </div>
+        {/* can't choose — a rotating "let fate pick" box */}
+        {featured && (
+          <div className="card tint mt-8 grid items-center gap-6 overflow-hidden p-6 sm:grid-cols-[1fr_auto] sm:p-8">
+            <div className="text-center sm:text-left">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-xs font-semibold uppercase tracking-wide text-clay shadow-sm">
+                <Icon.sparkle width={13} height={13} /> Can&apos;t decide?
+              </span>
+              <h3 className="mt-3 font-display text-xl font-bold text-ink sm:text-2xl">
+                Let fate pick your box
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-stone sm:mx-0">
+                Right now we&apos;re loving the{" "}
+                <span className="font-semibold text-ink">
+                  {featured.name.split(" / ")[0]} Mystery Box
+                </span>{" "}
+                — from {inr(featured.price)}. Not your mood? Give it a shuffle.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                <Link href={`/vibe/${featured.slug}`} className="btn btn-accent">
+                  Open this box <Icon.arrow width={16} height={16} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={reroll}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-clay hover:text-clay"
+                >
+                  <Icon.refresh width={15} height={15} /> Surprise me
+                </button>
+              </div>
+            </div>
+
+            {/* rotating preview image */}
+            <Link
+              href={`/vibe/${featured.slug}`}
+              className="group relative mx-auto block aspect-square w-40 shrink-0 overflow-hidden rounded-[var(--radius-soft)] shadow-[var(--shadow-lift)] sm:w-44"
+              style={{ background: `linear-gradient(135deg, ${featured.from}, ${featured.deep})` }}
+              aria-label={`Open the ${featured.name.split(" / ")[0]} Mystery Box`}
+            >
+              {featured.img && (
+                <img
+                  src={featured.img}
+                  alt={`${featured.name.split(" / ")[0]} Mystery Box`}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              )}
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-3 pb-2.5 pt-6 text-left text-xs font-semibold text-white">
+                {featured.name.split(" / ")[0]}
+              </span>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );
