@@ -215,15 +215,15 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
       </div>
     </div>
 
-    {/* ── "let fate pick" — rich themed card ─────────────── */}
+    {/* ── "let fate pick" — brand band, matched to the newsletter ───── */}
     {featured && (
-      <section className="vv-container py-10 md:py-14">
+      <section className="vv-container pt-10 pb-6 md:pt-14 md:pb-8">
         <div
-          className="relative mx-auto grid max-w-5xl items-center gap-7 overflow-hidden rounded-[var(--radius-soft)] p-7 shadow-[var(--shadow-lift)] sm:p-9 md:grid-cols-[1.25fr_auto] md:gap-10 md:p-11"
-          style={{ background: `linear-gradient(135deg, rgba(22,14,10,0.74), rgba(22,14,10,0.40)), linear-gradient(135deg, ${featured.from}, ${featured.deep})` }}
+          className="relative grid items-center gap-7 overflow-hidden rounded-[var(--radius-soft)] px-8 py-10 shadow-[var(--shadow-lift)] md:grid-cols-[1.3fr_auto] md:gap-10 md:px-12"
+          style={{ background: "linear-gradient(120deg, var(--nav-bg), color-mix(in srgb, var(--color-clay) 85%, #000))" }}
         >
           {/* gold glow */}
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 30%, transparent)" }} />
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 30%, transparent)" }} />
 
           <div className="relative text-center md:text-left">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/25 backdrop-blur-sm">
