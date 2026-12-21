@@ -58,6 +58,9 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
+  verification: {
+    google: "mrHVWwy8girWIvj9MtP_kU2I4cuIHBOT31IQv_Vxb7E",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
