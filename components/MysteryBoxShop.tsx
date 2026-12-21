@@ -217,8 +217,14 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
 
     {/* ── "let fate pick" — full-width band ─────────────── */}
     {featured && (
-      <section className="surface-cream border-y border-line">
-        <div className="vv-container grid items-center gap-8 py-12 md:grid-cols-[1.4fr_auto] md:py-16">
+      <section className="relative overflow-hidden border-y border-line surface-cream">
+        {/* soft decorative glows so the band isn't flat */}
+        <div className="pointer-events-none absolute inset-0 opacity-70">
+          <div className="absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 22%, transparent)" }} />
+          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-clay) 18%, transparent)" }} />
+        </div>
+        <div className="vv-container relative py-14 md:py-16">
+          <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[1fr_17rem]">
           <div className="text-center md:text-left">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-xs font-semibold uppercase tracking-wide text-clay shadow-sm">
               <Icon.sparkle width={13} height={13} /> Can&apos;t decide?
@@ -251,7 +257,7 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
           {/* rotating preview image */}
           <Link
             href={`/vibe/${featured.slug}`}
-            className="group relative mx-auto block aspect-square w-56 shrink-0 overflow-hidden rounded-[var(--radius-soft)] shadow-[var(--shadow-lift)] sm:w-64 md:w-72"
+            className="group relative mx-auto block aspect-square w-56 shrink-0 overflow-hidden rounded-[var(--radius-soft)] shadow-[var(--shadow-lift)] sm:w-64 md:w-full"
             style={{ background: `linear-gradient(135deg, ${featured.from}, ${featured.deep})` }}
             aria-label={`Open the ${featured.name.split(" / ")[0]} Mystery Box`}
           >
@@ -266,6 +272,7 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
               {featured.name.split(" / ")[0]} Mystery Box
             </span>
           </Link>
+          </div>
         </div>
       </section>
     )}
