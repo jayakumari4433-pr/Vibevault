@@ -181,17 +181,33 @@ export function SpinWheel() {
                 </span>
               ))}
             </div>
-            {/* center hub */}
-            <div
-              className="absolute left-1/2 top-1/2 z-[4] flex h-[56px] w-[56px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-display text-base"
-              style={{ background: "linear-gradient(145deg, #f8dfa0, #bd8b32)", border: "4px solid #f7d98c", color: "#59182b", boxShadow: "0 3px 15px rgba(0,0,0,.3)" }}
+            {/* center hub — click to spin */}
+            <button
+              type="button"
+              onClick={spin}
+              disabled={spinning || !!won}
+              aria-label={won ? "You already spun the wheel" : "Spin the wheel"}
+              className="absolute left-1/2 top-1/2 z-[6] flex h-[66px] w-[66px] -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full p-1 transition-transform hover:scale-105 disabled:hover:scale-100"
+              style={{ background: "linear-gradient(145deg, #f8dfa0, #bd8b32)", border: "4px solid #f7d98c", boxShadow: "0 4px 16px rgba(0,0,0,.4)", cursor: won || spinning ? "default" : "pointer" }}
             >
-              C&amp;C
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/logo-emblem.png" alt="Clue & Charm" className="h-full w-full rounded-full object-cover" />
+              {!won && !spinning && (
+                <span className="pointer-events-none absolute inset-[-5px] animate-ping rounded-full ring-2 ring-[#f7d98c] opacity-60" />
+              )}
+            </button>
+          </div>
+
+          {/* tap-to-spin cue / tagline */}
+          {!won && !spinning ? (
+            <p className="absolute bottom-5 left-1/2 -translate-x-1/2 animate-pulse text-center text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "#f0d59a" }}>
+              ✦ Tap the center to spin ✦
+            </p>
+          ) : (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.2em]" style={{ color: "#e6c58b" }}>
+              A LITTLE MYSTERY. A LITTLE MAGIC.
             </div>
-          </div>
-          <div className="absolute bottom-6 right-6 text-[10px] tracking-[0.2em]" style={{ color: "#e6c58b" }}>
-            A LITTLE MYSTERY. A LITTLE MAGIC.
-          </div>
+          )}
         </div>
       </div>
     </section>
