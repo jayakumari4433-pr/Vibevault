@@ -6,6 +6,8 @@ import "server-only";
  * the calling flow (newsletter sign-up, checkout) still succeeds. */
 
 const FROM = process.env.RESEND_FROM || "Clue & Charm <onboarding@resend.dev>";
+// Where customer replies land (e.g. the business Gmail inbox).
+const REPLY_TO = process.env.RESEND_REPLY_TO;
 
 export async function sendEmail(opts: {
   to: string;
@@ -15,13 +17,20 @@ export async function sendEmail(opts: {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false; // email not configured — skip silently
   try {
+    const body: Record<string, unknown> = {
+      from: FROM,
+      to: [opts.to],
+      subject: opts.subject,
+      html: opts.html,
+    };
+    if (REPLY_TO) body.reply_to = REPLY_TO;
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html }),
+      body: JSON.stringify(body),
     });
     return res.ok;
   } catch {
