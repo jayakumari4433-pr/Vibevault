@@ -120,27 +120,27 @@ export function getVibe(slug: string): VibeBox | undefined {
   return VIBE_BOXES.find((v) => v.slug === slug);
 }
 
-export function VibeBoxes() {
+export function VibeBoxes({ boxes = VIBE_BOXES }: { boxes?: VibeBox[] }) {
   return (
     <section className="vv-container py-16">
       <div className="mx-auto max-w-2xl text-center">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-clay">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--color-gold)" }} />
-          mystery box themes
+          mystery box categories
         </span>
-        <h2 className="mt-2 text-3xl font-bold text-ink sm:text-4xl">Shop by vibe</h2>
+        <h2 className="mt-2 text-3xl font-bold text-ink sm:text-4xl">Shop by category</h2>
         <p className="mt-3 text-stone">
-          Pick the aesthetic — we hand-pack 10–15 surprise pieces to match. You&apos;ll never see
-          what&apos;s inside until it arrives. ✨
+          Pick the style — we hand-pack 10–15 surprise pieces to match. You&apos;ll never see
+          what&apos;s inside until it arrives.
         </p>
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {VIBE_BOXES.map((v) => (
+        {boxes.map((v) => (
           <Link
             key={v.slug}
             href={`/vibe/${v.slug}`}
-            className="lift group relative flex aspect-square flex-col justify-between overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
+            className="lift group relative flex aspect-square flex-col justify-end overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
             style={{ background: `linear-gradient(150deg, ${v.from}, ${v.to})` }}
           >
             {v.img && (
@@ -148,9 +148,6 @@ export function VibeBoxes() {
               <img src={v.img} alt={v.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/15" />
-            <div className="relative">
-              <span className="text-4xl drop-shadow-md">{v.emoji}</span>
-            </div>
             <div className="relative">
               <h3 className="font-display text-lg font-bold leading-tight drop-shadow sm:text-xl">{v.name}</h3>
               <p className="mt-1 text-xs leading-snug text-white/85 sm:text-sm">{v.desc}</p>

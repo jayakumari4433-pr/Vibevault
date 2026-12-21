@@ -153,7 +153,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div className="mx-0 mt-4 h-px w-20 bg-gradient-to-r from-gold/60 to-transparent" />
           <p className="mt-5 leading-relaxed text-stone">{description}</p>
           <p className="mt-3 leading-relaxed text-stone">
-            Leave a little note about your vibe and colours at checkout, and a real person packs it
+            Leave a little note about your style and colours at checkout, and a real person packs it
             by hand — so the surprise feels picked for you, not pulled off a shelf.
           </p>
         </div>

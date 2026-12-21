@@ -18,7 +18,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://clueandcharm.in"),
+  metadataBase: new URL("https://clueandcharm.com"),
   title: {
     default: "Clue & Charm — follow the clue, find the charm.",
     template: "%s · Clue & Charm",
@@ -26,12 +26,16 @@ export const metadata: Metadata = {
   description:
     "India's feel-good mystery jewellery boxes. Pick your price, leave us a little note, and open a surprise made to feel like you.",
   keywords: [
-    "mystery box",
+    "mystery jewellery box",
     "mystery jewellery box India",
+    "mystery jewellery box online",
+    "buy mystery box jewellery India",
     "jewellery mystery box",
-    "wedding jewellery box",
     "surprise jewellery box",
-    "gift box India",
+    "mystery jewellery jar",
+    "jewellery gift box India",
+    "mystery box India",
+    "jewellery subscription box India",
     "Clue & Charm",
   ],
   alternates: { canonical: "/" },

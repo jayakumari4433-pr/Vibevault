@@ -33,8 +33,8 @@ export default async function ContactPage() {
     {
       icon: "mail" as const,
       label: "Email",
-      value: "hello@clueandcharm.in",
-      href: "mailto:hello@clueandcharm.in",
+      value: "hello@clueandcharm.com",
+      href: "mailto:hello@clueandcharm.com",
       hint: "For orders & questions",
       tint: "linear-gradient(135deg, var(--color-clay), var(--color-clay-deep))",
     },
@@ -42,7 +42,7 @@ export default async function ContactPage() {
       icon: "instagram" as const,
       label: "Instagram",
       value: "@clueandcharm",
-      href: "https://instagram.com/clueandcharm",
+      href: "https://instagram.com/clueandcharm.official/",
       hint: "DMs always open",
       tint: "linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af)",
     },
@@ -137,7 +137,7 @@ export default async function ContactPage() {
 }
 
 const FAQS: [string, string][] = [
-  ["How does a mystery box work?", "Pick a themed box, leave a little note about your vibe, and our team hand-packs 10–15 surprise jewellery pieces matched to you. You don't see the exact pieces until it arrives — that's the charm."],
+  ["How does a mystery box work?", "Pick a themed box, leave a little note about your style, and our team hand-packs 10–15 surprise jewellery pieces matched to you. You don't see the exact pieces until it arrives — that's the charm."],
   ["How long does delivery take?", "Orders are packed within 1–2 working days and delivered pan-India, usually within 4–7 days. You'll get a WhatsApp update at every step, with a live tracking link once it ships."],
   ["What are the payment options?", "UPI, cards and net banking (securely via Razorpay), plus Cash on Delivery. Free shipping on orders over ₹249."],
   ["Can I return a mystery box?", "Because every box is a hand-packed surprise, boxes aren't returnable. But if anything arrives damaged, send us one photo on WhatsApp and we'll make it right — no drama. 🤍"],

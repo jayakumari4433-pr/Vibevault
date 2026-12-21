@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { trustPoints } from "@/lib/content";
 import { UserReviewCard } from "@/components/UserReviewCard";
@@ -5,14 +6,21 @@ import { listApprovedReviews } from "@/lib/reviews-store";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { Reveal } from "@/components/motion/Reveal";
 import { SpinWheel } from "@/components/SpinWheel";
-import { HeroMascot } from "@/components/HeroMascot";
 import { VibeBoxes } from "@/components/VibeBoxes";
+import { getVisibleBoxes } from "@/lib/boxes";
 import { Icon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = {
+  title: "Mystery Jewellery Boxes Online in India",
+  description:
+    "Buy hand-packed mystery jewellery boxes online in India from ₹499. Pick a theme, leave a little note, and unbox 10–15 surprise jewellery pieces — rings, pendants, earrings & more. Free shipping over ₹249, COD available.",
+  alternates: { canonical: "/" },
+};
+
 const EXPERIENCE: [keyof typeof Icon, string, string][] = [
-  ["sparkle", "Pick Your Vibe", "Choose a mystery box that matches your style."],
+  ["sparkle", "Pick Your Style", "Choose a mystery box that matches your style."],
   ["truck", "Receive Your Box", "A hand-packed mystery box delivered to your doorstep."],
   ["heart", "Discover the Mystery", "Unbox 10–15 unique jewellery pieces."],
 ];
@@ -26,13 +34,14 @@ const LOVE: [keyof typeof Icon, string][] = [
 
 const FAQS: [string, string][] = [
   ["What is a mystery jewellery box?", "A hand-packed box of 10–15 surprise jewellery pieces, curated to a theme you pick — you don't see the exact pieces until it arrives. That's the charm."],
-  ["How many pieces are inside?", "Every box contains 10–15 pieces — rings, pendants, earrings, charms and more, matched to your chosen vibe."],
-  ["Can I choose specific items?", "You pick the theme and leave a little note about your vibe, and our team curates the pieces for you. The surprise is the whole experience!"],
+  ["How many pieces are inside?", "Every box contains 10–15 pieces — rings, pendants, earrings, charms and more, matched to your chosen style."],
+  ["Can I choose specific items?", "You pick the theme and leave a little note about your style, and our team curates the pieces for you. The surprise is the whole experience!"],
   ["How long does delivery take?", "Orders are packed in 1–2 working days and delivered pan-India, usually within 4–7 days, with WhatsApp tracking the whole way."],
 ];
 
 export default async function HomePage() {
   const userReviews = (await listApprovedReviews()).slice(0, 6);
+  const boxes = await getVisibleBoxes();
 
   return (
     <>
@@ -62,7 +71,7 @@ export default async function HomePage() {
               <span className="italic" style={{ color: "var(--color-gold)" }}>Mystery</span>
             </h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-white/80">
-              Curated mystery boxes filled with unique, aesthetic jewellery pieces to match your vibe.
+              Curated mystery boxes filled with unique, aesthetic jewellery pieces to match your style.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/category/mystery" className="btn btn-accent h-12 px-7 text-base">
@@ -114,7 +123,7 @@ export default async function HomePage() {
       </section>
 
       {/* ---------------- SHOP BY VIBE (the products) ---------------- */}
-      <VibeBoxes />
+      <VibeBoxes boxes={boxes} />
 
       {/* ---------------- THE MYSTERY BOX EXPERIENCE (dark band) ---------------- */}
       <section
@@ -235,8 +244,8 @@ export default async function HomePage() {
           <div className="absolute left-[10%] top-[-3rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 40%, transparent)" }} />
           <div className="absolute right-[22%] bottom-[-3rem] h-56 w-56 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-clay) 70%, transparent)" }} />
         </div>
-        <div className="vv-container relative grid items-center gap-8 py-14 md:grid-cols-[1.35fr_1fr] md:py-14">
-          <div className="text-center md:text-left">
+        <div className="vv-container relative py-14">
+          <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold md:text-4xl" style={{ color: "#fff" }}>
               Join the club — <span style={{ color: "var(--color-gold)" }}>10% off</span> your first surprise
             </h2>
@@ -246,9 +255,6 @@ export default async function HomePage() {
             <div className="mt-6">
               <NewsletterSignup />
             </div>
-          </div>
-          <div className="hidden justify-center md:flex">
-            <HeroMascot />
           </div>
         </div>
       </section>

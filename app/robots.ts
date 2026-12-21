@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/admin/", "/api/", "/account", "/cart", "/checkout", "/order/"],
     },
-    sitemap: "https://clueandcharm.in/sitemap.xml",
+    sitemap: "https://clueandcharm.com/sitemap.xml",
   };
 }

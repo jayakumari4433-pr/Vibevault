@@ -12,7 +12,7 @@ export function JsonLd({ data }: { data: Record<string, unknown> | Record<string
   );
 }
 
-export const SITE_URL = "https://clueandcharm.in";
+export const SITE_URL = "https://clueandcharm.com";
 
 /** Organization + WebSite (with sitelinks search box) — site-wide */
 export function organizationLd() {
@@ -24,7 +24,7 @@ export function organizationLd() {
     logo: `${SITE_URL}/brand/logo-emblem.png`,
     description:
       "India's feel-good mystery jewellery boxes. Pick your price, leave a note, and open a surprise made to feel like you.",
-    sameAs: ["https://instagram.com/clueandcharm"],
+    sameAs: ["https://instagram.com/clueandcharm.official/"],
   };
 }
 

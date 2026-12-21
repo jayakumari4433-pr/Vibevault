@@ -20,7 +20,7 @@ export async function Footer() {
           </p>
           <div className="mt-5 flex gap-3">
             <a
-              href="https://instagram.com"
+              href="https://instagram.com/clueandcharm.official/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -52,6 +52,7 @@ export async function Footer() {
           title="Company"
           links={[
             { href: "/about", label: "About & trust" },
+            { href: "/blog", label: "Journal" },
             { href: "/contact", label: "Contact us" },
             { href: "/policies", label: "Policies" },
             { href: "/policies#returns", label: "No-returns, honestly" },

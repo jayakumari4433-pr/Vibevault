@@ -110,6 +110,12 @@ export const Icon = {
       <path d="M12 7v5l3.5 2" />
     </svg>
   ),
+  chat: (p: IconProps) => (
+    <svg {...base} {...p}>
+      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+      <path d="M8.5 10.5h7M8.5 13.5h4" />
+    </svg>
+  ),
   menu: (p: IconProps) => (
     <svg {...base} {...p}>
       <path d="M3 6h18M3 12h18M3 18h18" />

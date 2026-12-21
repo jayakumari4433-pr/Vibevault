@@ -43,7 +43,7 @@ export default async function AdminCustomersPage() {
                 <tr>
                   <th className="px-5 py-3 font-medium">Customer</th>
                   <th className="px-5 py-3 font-medium">Contact</th>
-                  <th className="px-5 py-3 font-medium">Vibe</th>
+                  <th className="px-5 py-3 font-medium">Category</th>
                   <th className="px-5 py-3 font-medium">Orders</th>
                   <th className="px-5 py-3 font-medium">Spent</th>
                   <th className="px-5 py-3 font-medium">Type</th>

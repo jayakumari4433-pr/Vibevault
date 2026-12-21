@@ -1,18 +1,18 @@
-import { readCatalog } from "@/lib/catalog";
+import { getManagedBoxes } from "@/lib/boxes";
 import { PageHeader } from "@/components/admin/ui";
-import { CatalogManager } from "@/components/admin/CatalogManager";
+import { BoxesManager } from "@/components/admin/BoxesManager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminCatalogPage() {
-  const catalog = await readCatalog();
+  const boxes = await getManagedBoxes();
   return (
     <div>
       <PageHeader
-        title="Catalog"
-        sub="Add categories, subcategories and products. Changes show on the storefront instantly."
+        title="Mystery Boxes"
+        sub="Your products. Add a new box, edit any box, show/hide it on the storefront, or move it to trash."
       />
-      <CatalogManager catalog={catalog} />
+      <BoxesManager boxes={boxes} />
     </div>
   );
 }

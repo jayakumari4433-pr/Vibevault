@@ -6,7 +6,6 @@ import { Footer } from "@/components/Footer";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { HelpBot } from "@/components/HelpBot";
 import { SparkleCursor } from "@/components/SparkleCursor";
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -20,7 +19,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           <Footer />
           <CartDrawer />
           <ScrollToTop />
-          <HelpBot />
           <SparkleCursor />
         </WishlistProvider>
       </CartProvider>

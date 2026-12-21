@@ -58,12 +58,12 @@ export default function CartPage() {
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {item.vibe && (
                     <span className="rounded-full bg-cream px-2 py-0.5 text-xs text-stone">
-                      {vibeMap[item.vibe].emoji} {vibeMap[item.vibe].name}
+                      {vibeMap[item.vibe].name}
                     </span>
                   )}
                   {item.colour && (
                     <span className="rounded-full bg-cream px-2 py-0.5 text-xs text-stone">
-                      🎨 {item.colour}
+                      {item.colour}
                     </span>
                   )}
                   {item.category && (

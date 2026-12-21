@@ -32,8 +32,8 @@ export default async function AdminDashboard() {
         <StatCard label="COD orders" value={String(stats?.codCount ?? 0)} hint={`${stats?.prepaidCount ?? 0} prepaid`} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="card p-6 lg:col-span-2">
+      <div className="mt-6">
+        <div className="card p-6">
           <h2 className="font-bold text-ink">Revenue</h2>
           <p className="mt-1 text-sm text-stone">
             Total from {stats?.ordersCount ?? 0} order{(stats?.ordersCount ?? 0) === 1 ? "" : "s"}:{" "}
@@ -44,22 +44,6 @@ export default async function AdminDashboard() {
               ? "Revenue charts appear as orders roll in 📈"
               : "No orders yet — your first sale will show here."}
           </div>
-        </div>
-
-        <div className="card p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-ink">Low-stock alerts</h2>
-            <Link href="/admin/inventory" className="text-xs text-clay hover:underline">Manage</Link>
-          </div>
-          <ul className="mt-4 space-y-3">
-            {(stats?.lowStock.length ?? 0) === 0 && <li className="text-sm text-mute">Nothing low right now ✨</li>}
-            {stats?.lowStock.map((i) => (
-              <li key={i.id} className="flex items-center justify-between">
-                <span className="text-sm text-stone">{i.name}</span>
-                <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-clay">{i.stock} left</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 
@@ -77,7 +61,7 @@ export default async function AdminDashboard() {
                 <tr>
                   <th className="px-6 py-3 font-medium">Order</th>
                   <th className="px-6 py-3 font-medium">Customer</th>
-                  <th className="px-6 py-3 font-medium">Vibe</th>
+                  <th className="px-6 py-3 font-medium">Category</th>
                   <th className="px-6 py-3 font-medium">Amount</th>
                   <th className="px-6 py-3 font-medium">Pay</th>
                   <th className="px-6 py-3 font-medium">Status</th>

@@ -99,24 +99,6 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const waHref = whatsapp ? `https://wa.me/${whatsapp}` : "/contact";
 
-  // pick the mascot that matches the active colour theme
-  const [theme, setTheme] = useState("wine");
-  useEffect(() => {
-    const read = () => setTheme(document.documentElement.getAttribute("data-theme") || "wine");
-    read();
-    const obs = new MutationObserver(read);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
-  const mascotSrc =
-    theme === "emerald"
-      ? "/brand/bot-mascot-emerald.png"
-      : theme === "amethyst"
-        ? "/brand/bot-mascot-amethyst.png"
-        : theme === "sapphire"
-          ? "/brand/bot-mascot-sapphire.png"
-          : "/brand/bot-mascot.png";
-
   useEffect(() => {
     if (open && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [msgs, open]);
@@ -163,30 +145,16 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string }) {
 
   return (
     <>
-      {/* launcher — floating mascot when closed, X circle when open */}
+      {/* launcher — a clean chat button */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close help chat" : "Open help chat"}
         aria-expanded={open}
-        className="fixed bottom-5 right-5 z-50 transition-transform hover:-translate-y-0.5"
+        className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-lift)] ring-2 ring-gold/50 transition-transform hover:-translate-y-0.5"
+        style={{ background: "linear-gradient(135deg, var(--color-clay), var(--color-clay-deep))" }}
       >
-        {open ? (
-          <span
-            className="grid h-14 w-14 place-items-center rounded-full text-white shadow-[var(--shadow-lift)] ring-2 ring-gold/60"
-            style={{ background: "linear-gradient(135deg, var(--color-clay), var(--color-clay-deep))" }}
-          >
-            <Icon.close width={22} height={22} />
-          </span>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={mascotSrc}
-            alt="Open help chat"
-            className="h-20 w-20 animate-float object-contain"
-            style={{ filter: "drop-shadow(0 8px 14px rgba(70,20,40,0.35))" }}
-          />
-        )}
+        {open ? <Icon.close width={22} height={22} /> : <Icon.chat width={24} height={24} />}
       </button>
 
       {/* panel */}
@@ -203,9 +171,8 @@ export function ChatWidget({ whatsapp }: { whatsapp?: string }) {
           className="flex items-center gap-3 px-4 py-3 text-white"
           style={{ background: "linear-gradient(120deg, var(--color-clay-deep), var(--color-clay))" }}
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/90 ring-1 ring-white/40">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={mascotSrc} alt="" className="h-9 w-9 object-contain" />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/90 text-clay ring-1 ring-white/40">
+            <Icon.chat width={20} height={20} />
           </span>
           <div className="leading-tight">
             <div className="font-display text-base font-bold" style={{ color: "#fff" }}>Clue &amp; Charm Helper</div>

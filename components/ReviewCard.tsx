@@ -23,7 +23,7 @@ export function ReviewCard({ review }: { review: Review }) {
         <div>
           <div className="text-sm font-semibold text-ink">{review.name}</div>
           <div className="text-xs text-mute">
-            {review.city} · {vibe.emoji} {vibe.name}
+            {review.city} · {vibe.name}
           </div>
         </div>
         {review.verified && (

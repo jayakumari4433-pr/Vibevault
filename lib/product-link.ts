@@ -1,5 +1,5 @@
 import { readCatalog } from "./catalog";
-import { VIBE_BOXES } from "@/components/VibeBoxes";
+import { getAllBoxes } from "./boxes";
 import { MYSTERY_BOX, PRICE_OPTIONS, JEWELLERY_BOXES } from "./box";
 
 export interface ProductRef {
@@ -24,7 +24,7 @@ export async function buildProductRefMap(): Promise<Map<string, ProductRef>> {
   } catch {
     /* catalog unavailable — vibe links still resolve */
   }
-  for (const v of VIBE_BOXES) {
+  for (const v of await getAllBoxes()) {
     map.set(`${v.name} Mystery Box`.trim().toLowerCase(), {
       href: `/vibe/${v.slug}`,
       image: v.img ?? v.giftbox ?? null,

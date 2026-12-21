@@ -47,7 +47,7 @@ export function VibeBadge({ vibe }: { vibe: VibeSlug }) {
   const v = vibeMap[vibe];
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-cream px-2.5 py-0.5 text-xs font-medium text-stone">
-      {v.emoji} {v.name}
+      {v.name}
     </span>
   );
 }

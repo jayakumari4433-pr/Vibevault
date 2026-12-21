@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { MysteryBoxShop } from "@/components/MysteryBoxShop";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { PageHero } from "@/components/PageHero";
+import { getVisibleBoxes } from "@/lib/boxes";
 import { Icon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "All Mystery Boxes",
+  title: "Shop Mystery Jewellery Boxes Online",
   description:
-    "Shop Clue & Charm's themed mystery jewellery boxes — hand-packed surprises for every vibe, from ₹499.",
+    "Shop all Clue & Charm mystery jewellery boxes online in India — hand-packed surprise jewellery for every style, from ₹499. Free shipping over ₹249, Cash on Delivery available.",
   alternates: { canonical: "/category/mystery" },
 };
 
@@ -21,7 +22,8 @@ const TRUST: [keyof typeof Icon, string][] = [
 ];
 
 // Every category leads to the one product line: the themed mystery boxes.
-export default function CategoryPage() {
+export default async function CategoryPage() {
+  const boxes = await getVisibleBoxes();
   return (
     <div className="overflow-hidden">
       {/* ── HERO ─────────────────────────────── */}
@@ -30,7 +32,7 @@ export default function CategoryPage() {
         image="/images/hero-mystery.jpg"
         eyebrow="shop"
         title={<>All <span className="text-gradient">Mystery</span> Boxes</>}
-        subtitle="A collection of themed jewellery surprises for every vibe, mood and story."
+        subtitle="A collection of themed jewellery surprises for every style, mood and story."
       />
 
       {/* ── TRUST STRIP ──────────────────────── */}
@@ -48,7 +50,7 @@ export default function CategoryPage() {
       </section>
 
       {/* ── SHOP (filters + grid) ────────────── */}
-      <MysteryBoxShop />
+      <MysteryBoxShop boxes={boxes} />
 
       {/* ── NEWSLETTER ───────────────────────── */}
       <section className="vv-container pb-16">

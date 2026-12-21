@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { VIBE_BOXES } from "./VibeBoxes";
+import type { VibeBox } from "./VibeBoxes";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { inr } from "@/lib/format";
@@ -24,27 +24,26 @@ const RATINGS: Record<string, { rating: number; reviews: number }> = {
 };
 const rateOf = (slug: string) => RATINGS[slug] ?? { rating: 4.8, reviews: 40 };
 
-const PRICE_MIN = Math.min(...VIBE_BOXES.map((v) => v.price));
-const PRICE_MAX = Math.max(...VIBE_BOXES.map((v) => v.price));
-
 type Sort = "popular" | "price-asc" | "price-desc" | "rating";
 
-export function MysteryBoxShop() {
+export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
   const { add, openCart } = useCart();
   const { has, toggle } = useWishlist();
+  const priceMin = boxes.length ? Math.min(...boxes.map((v) => v.price)) : 0;
+  const priceMax = boxes.length ? Math.max(...boxes.map((v) => v.price)) : 0;
   const [themes, setThemes] = useState<Set<string>>(new Set());
-  const [maxPrice, setMaxPrice] = useState(PRICE_MAX);
+  const [maxPrice, setMaxPrice] = useState(priceMax);
   const [sort, setSort] = useState<Sort>("popular");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const list = useMemo(() => {
-    let r = VIBE_BOXES.filter((v) => v.price <= maxPrice);
+    let r = boxes.filter((v) => v.price <= maxPrice);
     if (themes.size) r = r.filter((v) => themes.has(v.slug));
     if (sort === "price-asc") r = [...r].sort((a, b) => a.price - b.price);
     else if (sort === "price-desc") r = [...r].sort((a, b) => b.price - a.price);
     else if (sort === "rating") r = [...r].sort((a, b) => rateOf(b.slug).reviews - rateOf(a.slug).reviews);
     return r;
-  }, [themes, maxPrice, sort]);
+  }, [boxes, themes, maxPrice, sort]);
 
   function toggleTheme(slug: string) {
     setThemes((prev) => {
@@ -75,7 +74,7 @@ export function MysteryBoxShop() {
           <div className="mt-4">
             <div className="text-xs font-bold uppercase tracking-wide text-ink">Theme</div>
             <div className="mt-3 space-y-2.5">
-              {VIBE_BOXES.map((v) => (
+              {boxes.map((v) => (
                 <label key={v.slug} className="flex cursor-pointer items-center gap-2.5 text-sm text-stone hover:text-ink">
                   <input
                     type="checkbox"
@@ -95,14 +94,14 @@ export function MysteryBoxShop() {
             <div className="text-xs font-bold uppercase tracking-wide text-ink">Price</div>
             <input
               type="range"
-              min={PRICE_MIN}
-              max={PRICE_MAX}
+              min={priceMin}
+              max={priceMax}
               step={100}
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="mt-3 w-full accent-[var(--color-clay)]"
             />
-            <div className="mt-1 text-sm font-medium text-ink">{inr(PRICE_MIN)} — {inr(maxPrice)}</div>
+            <div className="mt-1 text-sm font-medium text-ink">{inr(priceMin)} — {inr(maxPrice)}</div>
           </div>
 
           {/* availability */}
@@ -110,13 +109,13 @@ export function MysteryBoxShop() {
             <div className="text-xs font-bold uppercase tracking-wide text-ink">Availability</div>
             <label className="mt-3 flex items-center gap-2.5 text-sm text-stone">
               <input type="checkbox" checked readOnly className="h-4 w-4 accent-[var(--color-clay)]" />
-              In stock ({VIBE_BOXES.length})
+              In stock ({boxes.length})
             </label>
           </div>
 
-          {(themes.size > 0 || maxPrice < PRICE_MAX) && (
+          {(themes.size > 0 || maxPrice < priceMax) && (
             <button
-              onClick={() => { setThemes(new Set()); setMaxPrice(PRICE_MAX); }}
+              onClick={() => { setThemes(new Set()); setMaxPrice(priceMax); }}
               className="mt-5 text-sm font-semibold text-clay hover:underline"
             >
               Clear filters
@@ -149,7 +148,7 @@ export function MysteryBoxShop() {
         {list.length === 0 ? (
           <div className="mt-10 rounded-[var(--radius-soft)] border border-dashed border-line p-12 text-center text-stone">
             No boxes match your filters.{" "}
-            <button onClick={() => { setThemes(new Set()); setMaxPrice(PRICE_MAX); }} className="font-semibold text-clay hover:underline">Clear filters</button>
+            <button onClick={() => { setThemes(new Set()); setMaxPrice(priceMax); }} className="font-semibold text-clay hover:underline">Clear filters</button>
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3 xl:grid-cols-4">

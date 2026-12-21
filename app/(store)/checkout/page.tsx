@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { useShipping } from "@/lib/useShipping";
-import { vibeMap } from "@/lib/vibes";
 import { inr } from "@/lib/format";
 import { Icon } from "@/components/icons";
 import { AuthForm } from "@/components/AuthForm";
@@ -278,8 +277,13 @@ export default function CheckoutPage() {
             <ul className="mt-4 space-y-3">
               {items.map((item) => (
                 <li key={item.lineId} className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-cream text-lg">
-                    {item.vibe ? vibeMap[item.vibe].emoji : "🎁"}
+                  <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream text-clay">
+                    {item.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.image} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <Icon.box width={18} height={18} />
+                    )}
                   </span>
                   <span className="flex-1 text-sm">
                     <span className="block font-medium text-ink">{item.name}</span>

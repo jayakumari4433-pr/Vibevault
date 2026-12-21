@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { VIBE_BOXES, getVibe } from "@/components/VibeBoxes";
+import { getBox, getVisibleBoxes } from "@/lib/boxes";
 import { VibeBuy } from "@/components/VibeBuy";
 import { WishlistButton } from "@/components/WishlistButton";
 import { VibeSparkle } from "@/components/VibeSparkle";
@@ -10,14 +10,13 @@ import { listApprovedReviews } from "@/lib/reviews-store";
 import { Stars } from "@/components/Stars";
 import { inr } from "@/lib/format";
 import { Icon } from "@/components/icons";
+import { JsonLd, SITE_URL } from "@/components/JsonLd";
 
-export function generateStaticParams() {
-  return VIBE_BOXES.map((v) => ({ slug: v.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const v = getVibe(slug);
+  const v = await getBox(slug);
   if (!v) return { title: "Mystery Box" };
   return {
     title: `${v.name} Mystery Box`,
@@ -44,10 +43,12 @@ const FAQS = [
 
 export default async function VibePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const v = getVibe(slug);
-  if (!v) notFound();
+  const v = await getBox(slug);
+  // Not found, or hidden / trashed → not shoppable.
+  if (!v || v.status !== "visible") notFound();
 
-  const others = VIBE_BOXES.filter((x) => x.slug !== v.slug).slice(0, 5);
+  const visible = await getVisibleBoxes();
+  const others = visible.filter((x) => x.slug !== v.slug).slice(0, 5);
   const original = Math.round(v.price / 0.75);
   const save = original - v.price;
   const gallery = [v.img].filter(Boolean) as string[];
@@ -84,8 +85,34 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
     ["sparkle", "Unbox the Magic", "Receive your box and discover what's inside!"],
   ] as const;
 
+  const productLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${v.name} Mystery Box`,
+    description: v.tagline || v.desc || `A hand-packed ${v.name} jewellery mystery box.`,
+    image: v.img ? [`${SITE_URL}${v.img}`] : undefined,
+    brand: { "@type": "Brand", name: "Clue & Charm" },
+    offers: {
+      "@type": "Offer",
+      price: v.price,
+      priceCurrency: "INR",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}/vibe/${v.slug}`,
+    },
+    aggregateRating: { "@type": "AggregateRating", ratingValue: RATING, reviewCount: REVIEW_COUNT },
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE_URL}/category/mystery` },
+      { "@type": "ListItem", position: 2, name: `${v.name} Mystery Box`, item: `${SITE_URL}/vibe/${v.slug}` },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={[productLd, breadcrumbLd]} />
       <VibeSparkle slug={v.slug} />
 
       {/* ---------------- PRODUCT HERO ---------------- */}
@@ -150,7 +177,7 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
             {gallery.length > 0 ? (
               <VibeGallery images={gallery} name={v.name} />
             ) : (
-              <div className="grid aspect-[4/3] w-full place-items-center rounded-[var(--radius-soft)] text-8xl" style={{ background: `linear-gradient(140deg, ${v.from}, ${v.to})` }}>{v.emoji}</div>
+              <div className="aspect-[4/3] w-full rounded-[var(--radius-soft)]" style={{ background: `linear-gradient(140deg, ${v.from}, ${v.to})` }} />
             )}
           </div>
         </div>
@@ -368,7 +395,7 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
               <Link
                 key={o.slug}
                 href={`/vibe/${o.slug}`}
-                className="lift group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
+                className="lift group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[var(--radius-soft)] p-4 text-white shadow-[var(--shadow-soft)]"
                 style={{ background: `linear-gradient(150deg, ${o.from}, ${o.to})` }}
               >
                 {o.img && (
@@ -376,7 +403,6 @@ export default async function VibePage({ params }: { params: Promise<{ slug: str
                   <img src={o.img} alt={o.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/15" />
-                <span className="relative text-3xl drop-shadow-md">{o.emoji}</span>
                 <div className="relative">
                   <h3 className="font-display text-sm font-bold leading-tight drop-shadow">{o.name}</h3>
                   <span className="text-xs font-semibold text-white/90">from {inr(o.price)} →</span>
