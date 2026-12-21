@@ -215,39 +215,41 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
       </div>
     </div>
 
-    {/* ── "let fate pick" — full-width band ─────────────── */}
+    {/* ── "let fate pick" — rich themed card ─────────────── */}
     {featured && (
-      <section className="relative overflow-hidden border-y border-line surface-cream">
-        {/* soft decorative glows so the band isn't flat */}
-        <div className="pointer-events-none absolute inset-0 opacity-70">
-          <div className="absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 22%, transparent)" }} />
-          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-clay) 18%, transparent)" }} />
-        </div>
-        <div className="vv-container relative py-14 md:py-16">
-          <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[1fr_17rem]">
-          <div className="text-center md:text-left">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-xs font-semibold uppercase tracking-wide text-clay shadow-sm">
+      <section className="vv-container py-10 md:py-14">
+        <div
+          className="relative mx-auto grid max-w-5xl items-center gap-7 overflow-hidden rounded-[var(--radius-soft)] p-7 shadow-[var(--shadow-lift)] sm:p-9 md:grid-cols-[1.25fr_auto] md:gap-10 md:p-11"
+          style={{ background: `linear-gradient(135deg, rgba(22,14,10,0.74), rgba(22,14,10,0.40)), linear-gradient(135deg, ${featured.from}, ${featured.deep})` }}
+        >
+          {/* gold glow */}
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--color-gold) 30%, transparent)" }} />
+
+          <div className="relative text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/25 backdrop-blur-sm">
               <Icon.sparkle width={13} height={13} /> Can&apos;t decide?
             </span>
-            <h3 className="mt-4 font-display text-2xl font-bold text-ink sm:text-3xl md:text-4xl">
+            <h3 className="mt-4 font-display text-2xl font-bold text-white sm:text-3xl md:text-[2.5rem] md:leading-tight">
               Let fate pick your box
             </h3>
-            <p className="mx-auto mt-3 max-w-xl text-stone md:mx-0">
+            <p className="mx-auto mt-3 max-w-lg text-white/85 md:mx-0">
               Right now we&apos;re loving the{" "}
-              <span className="font-semibold text-ink">
+              <span className="font-semibold text-white">
                 {featured.name.split(" / ")[0]} Mystery Box
               </span>{" "}
-              — from {inr(featured.price)}. Not your mood? Give it a shuffle and
-              let the surprise choose you.
+              — from {inr(featured.price)}. Not your mood? Give it a shuffle.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-              <Link href={`/vibe/${featured.slug}`} className="btn btn-accent">
+              <Link
+                href={`/vibe/${featured.slug}`}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink shadow-md transition hover:-translate-y-0.5"
+              >
                 Open this box <Icon.arrow width={16} height={16} />
               </Link>
               <button
                 type="button"
                 onClick={reroll}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-clay hover:text-clay"
+                className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/10"
               >
                 <Icon.refresh width={15} height={15} /> Surprise me
               </button>
@@ -257,8 +259,7 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
           {/* rotating preview image */}
           <Link
             href={`/vibe/${featured.slug}`}
-            className="group relative mx-auto block aspect-square w-56 shrink-0 overflow-hidden rounded-[var(--radius-soft)] shadow-[var(--shadow-lift)] sm:w-64 md:w-full"
-            style={{ background: `linear-gradient(135deg, ${featured.from}, ${featured.deep})` }}
+            className="group relative mx-auto block aspect-square w-48 shrink-0 overflow-hidden rounded-[var(--radius-soft)] shadow-xl ring-4 ring-white/15 sm:w-56 md:w-64"
             aria-label={`Open the ${featured.name.split(" / ")[0]} Mystery Box`}
           >
             {featured.img && (
@@ -268,11 +269,7 @@ export function MysteryBoxShop({ boxes }: { boxes: VibeBox[] }) {
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
             )}
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-4 pb-3 pt-8 text-left text-sm font-semibold text-white">
-              {featured.name.split(" / ")[0]} Mystery Box
-            </span>
           </Link>
-          </div>
         </div>
       </section>
     )}
