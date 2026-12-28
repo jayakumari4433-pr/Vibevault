@@ -361,18 +361,24 @@ export async function toggleCoupon(code: string, active: boolean) {
 
 export async function getDashboardStats() {
   const orders = await getOrders();
-  const inventory = await getInventory();
   const revenue = orders.reduce((s, o) => s + o.amount, 0);
-  const pending = orders.filter((o) => o.status === "new" || o.status === "packed").length;
+  const statusCounts = {
+    new: orders.filter((o) => o.status === "new").length,
+    packed: orders.filter((o) => o.status === "packed").length,
+    shipped: orders.filter((o) => o.status === "shipped").length,
+    delivered: orders.filter((o) => o.status === "delivered").length,
+  };
+  const pending = statusCounts.new + statusCounts.packed;
   const codCount = orders.filter((o) => o.payment === "cod").length;
-  const lowStock = inventory.filter((i) => i.stock <= i.threshold);
   return {
     ordersCount: orders.length,
     revenue,
+    avgOrder: orders.length ? Math.round(revenue / orders.length) : 0,
     pending,
+    deliveredCount: statusCounts.delivered,
     codCount,
     prepaidCount: orders.length - codCount,
-    lowStock,
-    recentOrders: orders.slice(0, 5),
+    statusCounts,
+    recentOrders: orders.slice(0, 6),
   };
 }
