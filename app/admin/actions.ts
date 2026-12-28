@@ -5,9 +5,12 @@ import { revalidatePath } from "next/cache";
 import { ADMIN_COOKIE, adminSecret, adminPassword, isAdmin } from "./auth";
 import {
   updateOrderStatus,
+  updateOrderDetails,
+  deleteOrder,
   setReviewStatus,
   adjustInventory,
   toggleCoupon,
+  type OrderDetailsPatch,
 } from "@/lib/db";
 import type { OrderStatus } from "@/lib/types";
 
@@ -37,6 +40,20 @@ async function guard() {
 export async function orderStatusAction(id: string, status: OrderStatus) {
   await guard();
   await updateOrderStatus(id, status);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+}
+
+export async function orderEditAction(id: string, patch: OrderDetailsPatch) {
+  await guard();
+  await updateOrderDetails(id, patch);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+}
+
+export async function orderDeleteAction(id: string) {
+  await guard();
+  await deleteOrder(id);
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
 }

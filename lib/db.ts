@@ -118,6 +118,33 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
   if (error) throw error;
 }
 
+export interface OrderDetailsPatch {
+  customer_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  city?: string | null;
+  pincode?: string | null;
+  amount?: number;
+}
+
+export async function updateOrderDetails(id: string, patch: OrderDetailsPatch) {
+  const { error } = await supabaseAdmin()
+    .from("orders")
+    .update(patch)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Permanently delete an order and its line items. */
+export async function deleteOrder(id: string) {
+  const sb = supabaseAdmin();
+  // Remove children first in case the FK isn't set to cascade.
+  await sb.from("order_items").delete().eq("order_id", id);
+  const { error } = await sb.from("orders").delete().eq("id", id);
+  if (error) throw error;
+}
+
 export interface CreateOrderInput {
   items: CartItem[];
   payment: PaymentMode;

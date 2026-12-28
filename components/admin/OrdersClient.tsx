@@ -6,7 +6,7 @@ import { inr } from "@/lib/format";
 import { vibeMap } from "@/lib/vibes";
 import { VibeBadge, StatusPill } from "@/components/admin/ui";
 import { Icon } from "@/components/icons";
-import { orderStatusAction } from "@/app/admin/actions";
+import { orderStatusAction, orderEditAction, orderDeleteAction } from "@/app/admin/actions";
 import type { DbOrder } from "@/lib/db";
 import type { OrderStatus, VibeSlug } from "@/lib/types";
 
@@ -18,11 +18,30 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   delivered: "Delivered",
 };
 
-export function OrdersClient({ orders }: { orders: DbOrder[] }) {
+type EditForm = {
+  customer_name: string;
+  phone: string;
+  email: string;
+  city: string;
+  pincode: string;
+  address: string;
+  amount: string;
+};
+
+export function OrdersClient({
+  orders,
+  images = {},
+}: {
+  orders: DbOrder[];
+  images?: Record<string, string | null>;
+}) {
   const router = useRouter();
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [form, setForm] = useState<EditForm | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
   const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
@@ -35,6 +54,44 @@ export function OrdersClient({ orders }: { orders: DbOrder[] }) {
   function advance(o: DbOrder) {
     const idx = STATUSES.indexOf(o.status);
     setStatus(o.id, STATUSES[Math.min(idx + 1, STATUSES.length - 1)]);
+  }
+
+  function startEdit(o: DbOrder) {
+    setConfirmDel(null);
+    setEditing(o.id);
+    setForm({
+      customer_name: o.customer_name ?? "",
+      phone: o.phone ?? "",
+      email: o.email ?? "",
+      city: o.city ?? "",
+      pincode: o.pincode ?? "",
+      address: o.address ?? "",
+      amount: String(o.amount ?? 0),
+    });
+  }
+  function saveEdit(id: string) {
+    if (!form) return;
+    startTransition(async () => {
+      await orderEditAction(id, {
+        customer_name: form.customer_name.trim() || null,
+        phone: form.phone.trim() || null,
+        email: form.email.trim() || null,
+        city: form.city.trim() || null,
+        pincode: form.pincode.trim() || null,
+        address: form.address.trim() || null,
+        amount: Number(form.amount) || 0,
+      });
+      setEditing(null);
+      setForm(null);
+      router.refresh();
+    });
+  }
+  function del(id: string) {
+    startTransition(async () => {
+      await orderDeleteAction(id);
+      setConfirmDel(null);
+      router.refresh();
+    });
   }
 
   const boxSummary = (o: DbOrder) =>
@@ -65,9 +122,21 @@ export function OrdersClient({ orders }: { orders: DbOrder[] }) {
       </div>
 
       <div className="space-y-3">
-        {shown.map((o) => (
+        {shown.map((o) => {
+          const img = images[o.id];
+          return (
           <div key={o.id} className="card overflow-hidden">
             <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center">
+              {/* product photo */}
+              {img ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={img} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
+              ) : (
+                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-cream text-mute ring-1 ring-line">
+                  <Icon.box width={22} height={22} />
+                </div>
+              )}
+
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-ink">{o.id}</span>
@@ -132,7 +201,64 @@ export function OrdersClient({ orders }: { orders: DbOrder[] }) {
                   <Icon.whatsapp width={15} height={15} /> WhatsApp buyer
                 </a>
               )}
+              <button
+                onClick={() => (editing === o.id ? setEditing(null) : startEdit(o))}
+                className="inline-flex items-center gap-1.5 text-stone hover:text-ink"
+              >
+                <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                {editing === o.id ? "Close edit" : "Edit"}
+              </button>
+              {/* delete — two-step confirm */}
+              <div className="ml-auto flex items-center gap-2">
+                {confirmDel === o.id ? (
+                  <>
+                    <span className="text-xs text-stone">Delete this order permanently?</span>
+                    <button
+                      onClick={() => del(o.id)}
+                      disabled={pending}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                    >
+                      <Icon.trash width={14} height={14} /> Yes, delete
+                    </button>
+                    <button onClick={() => setConfirmDel(null)} className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-stone hover:text-ink">
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => { setConfirmDel(o.id); setEditing(null); }}
+                    className="inline-flex items-center gap-1.5 text-stone hover:text-red-600"
+                  >
+                    <Icon.trash width={15} height={15} /> Delete
+                  </button>
+                )}
+              </div>
             </div>
+
+            {/* edit panel */}
+            {editing === o.id && form && (
+              <div className="border-t border-line bg-cream p-5">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <EditField label="Customer name" value={form.customer_name} onChange={(v) => setForm({ ...form, customer_name: v })} />
+                  <EditField label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
+                  <EditField label="Email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
+                  <EditField label="City" value={form.city} onChange={(v) => setForm({ ...form, city: v })} />
+                  <EditField label="Pincode" value={form.pincode} onChange={(v) => setForm({ ...form, pincode: v })} />
+                  <EditField label="Amount (₹)" value={form.amount} onChange={(v) => setForm({ ...form, amount: v.replace(/[^\d.]/g, "") })} />
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <EditField label="Address" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
+                  </div>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <button onClick={() => saveEdit(o.id)} disabled={pending} className="btn btn-accent h-9 px-5 text-sm disabled:opacity-60">
+                    {pending ? "Saving…" : "Save changes"}
+                  </button>
+                  <button onClick={() => { setEditing(null); setForm(null); }} className="rounded-lg border border-line px-5 py-2 text-sm font-medium text-stone hover:text-ink">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
 
             {expanded === o.id && (
               <div className="border-t border-line bg-cream p-5">
@@ -161,9 +287,23 @@ export function OrdersClient({ orders }: { orders: DbOrder[] }) {
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
     </>
+  );
+}
+
+function EditField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block">
+      <span className="text-xs text-mute">{label}</span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-clay"
+      />
+    </label>
   );
 }
 
