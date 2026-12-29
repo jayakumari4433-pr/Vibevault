@@ -12,7 +12,7 @@ import { inr } from "@/lib/format";
 import { Icon } from "@/components/icons";
 import { JsonLd, SITE_URL } from "@/components/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

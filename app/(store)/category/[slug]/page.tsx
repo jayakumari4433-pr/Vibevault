@@ -5,7 +5,7 @@ import { PageHero } from "@/components/PageHero";
 import { getVisibleBoxes } from "@/lib/boxes";
 import { Icon } from "@/components/icons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Shop Mystery Jewellery Boxes Online",

@@ -5,7 +5,7 @@ import { getPost } from "@/lib/blog";
 import { JsonLd, SITE_URL } from "@/components/JsonLd";
 import { Icon } from "@/components/icons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 const fmt = (d: string) => {
   try {

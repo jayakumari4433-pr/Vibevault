@@ -8,10 +8,11 @@ async function guard() {
   if (!(await isAdmin())) throw new Error("Not authorized");
 }
 
-function refresh() {
+function refresh(slug?: string) {
   revalidatePath("/admin/catalog");
   revalidatePath("/");
   revalidatePath("/category/mystery");
+  if (slug) revalidatePath(`/vibe/${slug}`);
 }
 
 export async function createBoxAction(input: BoxInput) {
@@ -22,25 +23,25 @@ export async function createBoxAction(input: BoxInput) {
 export async function updateBoxAction(slug: string, patch: Partial<Box>) {
   await guard();
   await updateBox(slug, patch);
-  refresh();
+  refresh(slug);
 }
 export async function setBoxVisibleAction(slug: string, show: boolean) {
   await guard();
   await setBoxStatus(slug, show ? "visible" : "hidden");
-  refresh();
+  refresh(slug);
 }
 export async function trashBoxAction(slug: string) {
   await guard();
   await setBoxStatus(slug, "trashed");
-  refresh();
+  refresh(slug);
 }
 export async function recoverBoxAction(slug: string) {
   await guard();
   await setBoxStatus(slug, "visible");
-  refresh();
+  refresh(slug);
 }
 export async function deleteBoxAction(slug: string) {
   await guard();
   await deleteBoxPermanent(slug);
-  refresh();
+  refresh(slug);
 }

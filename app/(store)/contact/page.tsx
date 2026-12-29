@@ -4,7 +4,7 @@ import { PageHero } from "@/components/PageHero";
 import { Icon } from "@/components/icons";
 import { getSettings } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Contact us",

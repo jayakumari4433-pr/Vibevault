@@ -11,7 +11,7 @@ import { Stars } from "@/components/Stars";
 import { Icon } from "@/components/icons";
 import { JsonLd, SITE_URL } from "@/components/JsonLd";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
